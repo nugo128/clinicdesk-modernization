@@ -1,10 +1,16 @@
 // ClinicDesk API on .NET 10. Case study: modernising a SAMPLE legacy app (see /legacy, built for this case study).
-using ClinicDesk.Api.Data;
+using ClinicDesk.Api.Application;
+using ClinicDesk.Api.Domain;
 using ClinicDesk.Api.Endpoints.V1;
 using ClinicDesk.Api.Hosting;
+using ClinicDesk.Api.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(_ => ClinicData.Seeded());
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(sp => new ClinicClock(sp.GetRequiredService<TimeProvider>(), TimeZoneInfo.Local));
+builder.Services.AddSingleton<IClinicStore>(sp =>
+    new InMemoryClinicStore(sp.GetRequiredService<ClinicClock>(), builder.Configuration["Storage:DataFile"]));
+builder.Services.AddSingleton<ClinicService>();
 
 var app = builder.Build();
 
