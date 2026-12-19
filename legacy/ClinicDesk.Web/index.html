@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- SAMPLE LEGACY APP built for the ClinicDesk modernisation case study. Not client code. -->
+<html ng-app="clinicDesk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClinicDesk</title>
+    <link rel="stylesheet" href="Content/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="Content/site.css" />
+</head>
+<body ng-controller="ShellController">
+    <nav class="navbar navbar-inverse navbar-static-top">
+        <div class="container">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="#!/clients"><span class="glyphicon glyphicon-plus-sign"></span> ClinicDesk</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li ng-class="{active: isActive('/clients')}"><a href="#!/clients">Clients</a></li>
+                <li ng-class="{active: isActive('/appointments')}"><a href="#!/appointments">Appointments</a></li>
+            </ul>
+            <p class="navbar-text navbar-right">Front desk v1.4 &middot; {{clientCount}} clients</p>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="globalAlert" class="alert" style="display:none"></div>
+        <div ng-view></div>
+    </div>
+
+    <footer class="container text-muted small legacy-footer">Sample legacy app built for a modernisation case study.</footer>
+
+    <!-- No bundler: every script is a global <script> tag, in this exact order. -->
+    <script src="Scripts/vendor/jquery.min.js"></script>
+    <script src="Scripts/vendor/bootstrap.min.js"></script>
+    <script src="Scripts/vendor/angular.min.js"></script>
+    <script src="Scripts/vendor/angular-route.min.js"></script>
+    <script src="Scripts/app/app.js"></script>
+    <script src="Scripts/app/services/clientService.js"></script>
+    <script src="Scripts/app/services/appointmentService.js"></script>
+    <script src="Scripts/app/controllers/shellController.js"></script>
+    <script src="Scripts/app/controllers/clientsController.js"></script>
+    <script src="Scripts/app/controllers/clientEditController.js"></script>
+    <script src="Scripts/app/controllers/appointmentsController.js"></script>
+</body>
+</html>

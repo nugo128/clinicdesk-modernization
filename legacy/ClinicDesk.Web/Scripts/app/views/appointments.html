@@ -1,0 +1,77 @@
+<!-- SAMPLE LEGACY APP built for the ClinicDesk modernisation case study. Not client code. -->
+<div class="page-header">
+    <button class="btn btn-primary pull-right" ng-click="openBooking()"><span class="glyphicon glyphicon-calendar"></span> Book appointment</button>
+    <h2>Appointments <small>{{bookedCount}} booked</small></h2>
+</div>
+<form class="form-inline" ng-submit="load()">
+    <div class="form-group">
+        <label for="day">Day</label>
+        <input id="day" type="text" class="form-control" ng-model="date" placeholder="yyyy-mm-dd" />
+    </div>
+    <button type="submit" class="btn btn-default">Show</button>
+</form>
+<br />
+<table class="table table-bordered table-appointments">
+    <thead><tr><th>Time</th><th>Client</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+        <tr ng-repeat="a in appointments" class="status-{{a.Status}}">
+            <td>{{time(a.Start)}} - {{time(a.End)}}</td>
+            <td>{{a.ClientName}}</td>
+            <td>{{a.Doctor}}</td>
+            <td>{{a.Reason}}</td>
+            <td class="status-cell"><span class="label" ng-class="a.Status === 'Booked' ? 'label-success' : 'label-default'">{{a.Status}}</span></td>
+            <td class="actions-cell"><button class="btn btn-xs btn-danger" ng-if="a.Status === 'Booked'" ng-click="cancel(a)">Cancel</button></td>
+        </tr>
+        <tr ng-if="appointments.length === 0"><td colspan="6" class="text-muted">No appointments on this day.</td></tr>
+    </tbody>
+</table>
+
+<div class="modal fade" id="bookModal" tabindex="-1" role="dialog" aria-labelledby="bookTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form ng-submit="book()">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="bookTitle">Book appointment for {{date}}</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger" ng-if="bookingError">{{bookingError}}</div>
+                    <div class="form-group">
+                        <label for="bookClient">Client</label>
+                        <select id="bookClient" class="form-control" ng-model="booking.ClientId">
+                            <option value="">-- choose --</option>
+                            <option ng-repeat="c in clients" value="{{c.Id}}">{{c.FullName}}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookDoctor">Doctor</label>
+                        <select id="bookDoctor" class="form-control" ng-model="booking.Doctor" ng-options="d for d in doctors"></select>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-6 form-group">
+                            <label for="bookTime">Time</label>
+                            <select id="bookTime" class="form-control" ng-model="booking.Time" ng-options="t for t in times"></select>
+                        </div>
+                        <div class="col-xs-6 form-group">
+                            <label for="bookDuration">Duration</label>
+                            <select id="bookDuration" class="form-control" ng-model="booking.DurationMinutes">
+                                <option value="15">15 min</option>
+                                <option value="30">30 min</option>
+                                <option value="45">45 min</option>
+                                <option value="60">60 min</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookReason">Reason</label>
+                        <input id="bookReason" class="form-control" ng-model="booking.Reason" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

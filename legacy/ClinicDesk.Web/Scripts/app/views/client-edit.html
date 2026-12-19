@@ -1,0 +1,30 @@
+<!-- SAMPLE LEGACY APP built for the ClinicDesk modernisation case study. Not client code. -->
+<div class="page-header"><h2>{{isNew ? 'New client' : 'Edit client'}}</h2></div>
+<div class="panel panel-default">
+    <div class="panel-body">
+        <form class="form-horizontal" ng-submit="save()" novalidate>
+            <div class="form-group">
+                <label for="fullName" class="col-sm-2 control-label">Full name</label>
+                <div class="col-sm-6"><input id="fullName" class="form-control" ng-model="client.FullName" /></div>
+            </div>
+            <div class="form-group">
+                <label for="phone" class="col-sm-2 control-label">Phone</label>
+                <div class="col-sm-4"><input id="phone" class="form-control" ng-model="client.Phone" /></div>
+            </div>
+            <div class="form-group">
+                <label for="email" class="col-sm-2 control-label">Email</label>
+                <div class="col-sm-6"><input id="email" class="form-control" ng-model="client.Email" /></div>
+            </div>
+            <div class="form-group">
+                <label for="dob" class="col-sm-2 control-label">Date of birth</label>
+                <div class="col-sm-3"><input id="dob" class="form-control" placeholder="yyyy-mm-dd" ng-model="client.DateOfBirth" /></div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-offset-2 col-sm-10">
+                    <button id="saveBtn" type="submit" class="btn btn-primary">Save</button>
+                    <a class="btn btn-link" href="#!/clients">Back to list</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

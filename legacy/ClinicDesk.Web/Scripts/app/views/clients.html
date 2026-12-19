@@ -1,0 +1,26 @@
+<!-- SAMPLE LEGACY APP built for the ClinicDesk modernisation case study. Not client code. -->
+<div class="page-header">
+    <a class="btn btn-primary pull-right" href="#!/clients/new"><span class="glyphicon glyphicon-plus"></span> New client</a>
+    <h2>Clients <small id="clientCount"></small></h2>
+</div>
+<form class="form-inline" ng-submit="load()">
+    <div class="form-group">
+        <label for="clientSearch" class="sr-only">Search</label>
+        <input id="clientSearch" type="text" class="form-control search-box" placeholder="Search by name or phone" ng-model="search" />
+    </div>
+    <button type="submit" class="btn btn-default">Search</button>
+</form>
+<br />
+<div ng-if="loading" class="text-muted">Loading...</div>
+<table class="table table-striped table-hover table-clients" ng-if="!loading">
+    <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Date of birth</th></tr></thead>
+    <tbody>
+        <tr ng-repeat="c in clients" ng-click="open(c)">
+            <td><a href="#!/clients/{{c.Id}}">{{c.FullName}}</a></td>
+            <td>{{c.Phone}}</td>
+            <td>{{c.Email}}</td>
+            <td>{{formatDate(c.DateOfBirth)}}</td>
+        </tr>
+        <tr ng-if="clients.length === 0"><td colspan="4" class="text-muted">No clients found.</td></tr>
+    </tbody>
+</table>
