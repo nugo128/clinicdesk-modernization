@@ -14,4 +14,5 @@
   whose message starts with `behaviour change:` and links to `docs/RISKS.md`.
 - Deliberate behaviour changes (`@behaviour-change`, see `docs/RISKS.md#3`) assert both sides:
   `CONTRACT_TARGET=legacy` checks the old behaviour (legacy double, Windows job), anything else checks the new one.
-- `known-defects.test.mjs` asserts the safe behaviour and is marked `todo` until `DEFECTS_FIXED=1`.
+- `known-defects.test.mjs` asserts the safe behaviour: `todo` on the legacy target, required everywhere else.
+- `v2.test.mjs` covers the new API (skipped on the legacy target). `clinic-time.test.mjs` needs an API started with the time-zone scenario settings (see `.github/workflows/ci.yml`).

@@ -39,7 +39,7 @@ jobs:
         run: |
           ASPNETCORE_ENVIRONMENT=Testing dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --urls http://127.0.0.1:5200 &
           node tools/wait-for.mjs http://127.0.0.1:5200/
-          BASE_URL=http://127.0.0.1:5200 DEFECTS_FIXED=1 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
+          BASE_URL=http://127.0.0.1:5200 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
           kill %1
 
       - name: Clinic time zone scenario (problem 4) against the .NET 10 API
