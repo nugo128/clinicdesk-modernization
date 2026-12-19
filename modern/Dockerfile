@@ -1,7 +1,7 @@
+# syntax=docker/dockerfile:1
 # ClinicDesk modern stack: Angular 22 front end + .NET 10 API in one image.
 # Build from the repository root:  docker build -f modern/Dockerfile -t clinicdesk .
 # Run:                             docker run -p 8080:8080 -v clinicdesk-data:/data clinicdesk
-# syntax=docker/dockerfile:1
 
 FROM node:22-bookworm-slim AS web
 WORKDIR /src/web
