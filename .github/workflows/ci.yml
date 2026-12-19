@@ -60,6 +60,14 @@ jobs:
           BASE_URL=http://127.0.0.1:5201 CLINIC_TZ_SCENARIO=1 node --test tests/contract/clinic-time.test.mjs
           kill %1
 
+      - name: Cutover switches (no legacy UI by default, v1 off with Features__ApiV1=false)
+        run: |
+          ASPNETCORE_ENVIRONMENT=Testing Features__ApiV1=false \
+            dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --contentRoot $PWD/modern/ClinicDesk.Api --urls http://127.0.0.1:5202 &
+          node tools/wait-for.mjs http://127.0.0.1:5202/
+          BASE_URL=http://127.0.0.1:5202 CUTOVER_SCENARIO=1 node --test tests/contract/cutover.test.mjs
+          kill %1
+
       - name: Playwright, UI served by the legacy double
         run: E2E_TARGET=double npx playwright test --project=legacy-ui
 

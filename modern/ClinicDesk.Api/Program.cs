@@ -64,15 +64,19 @@ app.UseExceptionHandler(errors => errors.Run(ctx =>
         ? Results.Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Unexpected error")
         : V1Json.Message(StatusCodes.Status500InternalServerError, "An error has occurred.")).ExecuteAsync(ctx)));
 
-// Strangler: migrated screens are served by Angular at "/", the rest by the untouched legacy UI at "/legacy/".
-// Static files run before routing, so the SPA fallback below never hides a real file.
-if (app.Configuration.GetValue("LegacyUi:Enabled", true)) app.UseLegacyUi("/legacy");
-app.UseModernUi();
+// Cutover (M5): every screen runs on Angular at "/". The untouched legacy UI can still be served at "/legacy/"
+// with LegacyUi:Enabled=true (rollback path). The v1 API stays on for old integrations until Features:ApiV1=false.
+var apiV1 = app.Configuration.GetValue("Features:ApiV1", true);
+if (app.Configuration.GetValue("LegacyUi:Enabled", false) && apiV1) app.UseLegacyUi("/legacy");
+app.UseModernUi();   // static files run before routing, so the SPA fallback below never hides a real file
 app.UseRouting();
 
 app.MapHealthChecks("/health");
-app.MapClientsV1();
-app.MapAppointmentsV1();
+if (apiV1)
+{
+    app.MapClientsV1();
+    app.MapAppointmentsV1();
+}
 app.MapApiV2(doctors);
 app.MapModernUiFallback();
 

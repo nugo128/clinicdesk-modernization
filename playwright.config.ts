@@ -12,7 +12,8 @@ const servers = {
   dotnet: {
     command: 'dotnet run --project modern/ClinicDesk.Api -c Release --no-launch-profile -- --urls http://127.0.0.1:5200',
     url: 'http://127.0.0.1:5200/',
-    env: { ASPNETCORE_ENVIRONMENT: 'Testing' }
+    // LegacyUi__Enabled: after cutover the legacy UI is off by default; the legacy-ui project checks the rollback path.
+    env: { ASPNETCORE_ENVIRONMENT: 'Testing', LegacyUi__Enabled: 'true' }
   }
 } as const;
 const server = servers[target as keyof typeof servers];
