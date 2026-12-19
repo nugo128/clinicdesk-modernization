@@ -3,14 +3,14 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { ClinicApi } from './core/clinic-api';
-import { ClinicApiV1 } from './core/clinic-api-v1';
+import { ClinicApiV2 } from './core/clinic-api-v2';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withFetch()),
-    // Hybrid period: talk to the legacy-compatible v1 API (same data the legacy screens use).
-    { provide: ClinicApi, useClass: ClinicApiV1 },
+    // Cutover (M5): the app talks to /api/v2. During the hybrid period (M4) this line was ClinicApiV1.
+    { provide: ClinicApi, useClass: ClinicApiV2 },
   ],
 };
