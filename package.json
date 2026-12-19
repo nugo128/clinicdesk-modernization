@@ -1,0 +1,15 @@
+{
+  "name": "clinicdesk-modernization",
+  "private": true,
+  "type": "module",
+  "description": "Case study: a sample legacy .NET Framework 4.8 + AngularJS app upgraded to .NET 10 + Angular 22, tests first.",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "serve:legacy-static": "node tools/serve-static.mjs legacy/ClinicDesk.Web 4300",
+    "test:smoke": "playwright test --project=smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
