@@ -29,6 +29,8 @@ _Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Proce
 
 "Data rendered" = first moment the first client name is in the DOM (requestAnimationFrame polling). Chromium 158.0.8127.107 headless. Local loopback, so these numbers show relative cost of the front ends, not real-world load times.
 
+Read LCP with care: the largest element is different in each UI (checked with `PerformanceObserver` entry.element: in the legacy UI it is the footer text, painted before any data; in the Angular UI it is the "Select a client" panel, painted after the lazy route chunk loads). "Data rendered" compares the same thing in both.
+
 _Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 
 ## (c) Known vulnerabilities in front-end dependencies (`npm audit`)

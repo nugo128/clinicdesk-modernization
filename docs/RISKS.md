@@ -4,7 +4,7 @@ The legacy app here is a **sample built for this case study**. The risks are the
 this kind has; each one below says what was done about it in this repo and where to see it.
 
 ## 1. Behaviour drift (the new system quietly does something different)
-- **Characterization tests first** (tag `m1`): 26 HTTP contract checks with golden fixtures compared byte for byte,
+- **Characterization tests first** (tag `m1`): 28 HTTP contract tests (26 on current behaviour, 2 known-defect probes) with golden fixtures compared byte for byte,
   plus 5 UI scenarios, all recorded before any migration code existed.
 - The same suites ran unchanged against the .NET 10 API at `m2` (`git diff m1 m2 -- tests/` is empty).
 - Wrong legacy behaviour was recorded too (tests named `@legacy-behaviour`), so fixing it is a visible, deliberate step.

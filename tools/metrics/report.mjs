@@ -44,6 +44,8 @@ if (p) {
   w();
   w(`"Data rendered" = first moment the first client name is in the DOM (requestAnimationFrame polling). ${p.browser}. Local loopback, so these numbers show relative cost of the front ends, not real-world load times.`);
   w();
+  w('Read LCP with care: the largest element is different in each UI (checked with `PerformanceObserver` entry.element: in the legacy UI it is the footer text, painted before any data; in the Angular UI it is the "Select a client" panel, painted after the lazy route chunk loads). "Data rendered" compares the same thing in both.');
+  w();
   w(when(p));
 }
 w();
