@@ -2,6 +2,7 @@
 using ClinicDesk.Api.Application;
 using ClinicDesk.Api.Domain;
 using ClinicDesk.Api.Endpoints.V1;
+using ClinicDesk.Api.Endpoints.V2;
 using ClinicDesk.Api.Hosting;
 using ClinicDesk.Api.Reminders;
 using ClinicDesk.Api.Storage;
@@ -26,6 +27,10 @@ builder.Services.AddHttpLogging(o => o.LoggingFields =
     Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestMethod | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPath |
     Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponseStatusCode | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.Duration);
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase)));
+var doctors = builder.Configuration.GetSection("Clinic:Doctors").Get<string[]>() is { Length: > 0 } configured
+    ? configured
+    : ["Dr. Amara Reyes", "Dr. Jonas Lindqvist", "Dr. Mei Tanaka"];
 builder.Services.AddHealthChecks().AddCheck<StoreHealthCheck>("store");
 // Problem #4: the legacy app used DateTime.Now (the web server's clock and zone). The clinic's zone is now explicit
 // and time comes from TimeProvider, so "today" and "in the past" mean the same thing on any server.
@@ -53,13 +58,16 @@ else
 var app = builder.Build();
 app.UseHttpLogging();
 
-// Web API 2 compatibility: unhandled errors on /api answer 500 {"Message":"An error has occurred."}.
+// Unhandled errors: v2 answers a 500 ProblemDetails; v1 keeps the Web API 2 body {"Message":"An error has occurred."}.
 app.UseExceptionHandler(errors => errors.Run(ctx =>
-    V1Json.Message(StatusCodes.Status500InternalServerError, "An error has occurred.").ExecuteAsync(ctx)));
+    (ctx.Request.Path.StartsWithSegments("/api/v2")
+        ? Results.Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Unexpected error")
+        : V1Json.Message(StatusCodes.Status500InternalServerError, "An error has occurred.")).ExecuteAsync(ctx)));
 
 app.MapHealthChecks("/health");
 app.MapClientsV1();
 app.MapAppointmentsV1();
+app.MapApiV2(doctors);
 app.UseLegacyUi("/");
 
 app.Run();

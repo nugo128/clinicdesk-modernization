@@ -1,3 +1,4 @@
+using System.Globalization;
 using ClinicDesk.Api.Domain;
 using ClinicDesk.Api.Reminders;
 using ClinicDesk.Api.Storage;
@@ -48,7 +49,11 @@ public sealed class ClinicService(IClinicStore store, ClinicClock clock, Reminde
             r.Reason?.Trim() ?? "", AppointmentStatus.Booked, clock.Now);
         var result = await store.BookAsync(candidate, ct).ConfigureAwait(false);
         if (result.UnknownClient) return Outcome.Fail<AppointmentView>(Failure.UnknownClient);
-        if (result.Clash is not null) return Outcome.Fail<AppointmentView>(Failure.Clash);
+        if (result.Clash is { } clash)
+        {
+            return Outcome.Fail<AppointmentView>(Failure.Clash, string.Create(CultureInfo.InvariantCulture,
+                $"{clash.Doctor} already has an appointment from {clock.ToClinicTime(clash.Start):HH:mm} to {clock.ToClinicTime(clash.End):HH:mm}."));
+        }
 
         var booked = result.Booked!.Appointment;
         var client = await store.GetClientAsync(booked.ClientId, ct).ConfigureAwait(false);
