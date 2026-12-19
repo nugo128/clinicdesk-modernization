@@ -12,26 +12,26 @@ production load, real-user data, and anything on a phone or a slow network.
 | UI | JS raw | JS gzip | CSS raw | CSS gzip | Files |
 |---|---:|---:|---:|---:|---:|
 | Legacy (AngularJS 1.8 + jQuery + Bootstrap 3, script tags) | 312 KB | 107.2 KB | 119.1 KB | 19.4 KB | 13 |
-| Modern (Angular 22 production build, initial) | 283.5 KB | 87.6 KB | 9.4 KB | 3.4 KB | 3 |
-| Modern, lazy route chunks (loaded on navigation) | 84.5 KB | 25.2 KB | 0 KB | 0 KB | 7 |
+| Modern (Angular 22 production build, initial) | 283.6 KB | 87.7 KB | 9.4 KB | 3.4 KB | 3 |
+| Modern, lazy route chunks (loaded on navigation) | 84.8 KB | 25.4 KB | 0 KB | 0 KB | 7 |
 
 Legacy also fetches 3 HTML templates by XHR on route changes (7.2 KB raw, 2.4 KB gzip).
 
-_Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
+_Measured 2026-12-19 23:17 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 
 ## (b) Page load, headless Chromium
-`node tools/metrics/page-load.mjs`: median of 10 cold runs per UI (new browser context each run), local static server, identical API data injected with `page.route` (no back end in the loop), viewport 1280×800, Clients screen.
+`node tools/metrics/page-load.mjs`: median of 20 cold runs per UI (new browser context each run), local static server, identical API data injected with `page.route` (no back end in the loop), viewport 1280×800, Clients screen.
 
 | UI | DOMContentLoaded | load | LCP | Data rendered | Requests |
 |---|---:|---:|---:|---:|---:|
-| legacy | 80.3 ms | 83.1 ms | 72 ms | 150.6 ms | 19 |
-| modern | 71 ms | 72.6 ms | 132 ms | 145.5 ms | 9 |
+| legacy | 77 ms | 81.1 ms | 76 ms | 138.7 ms | 19 |
+| modern | 69.5 ms | 76.3 ms | 136 ms | 146.3 ms | 9 |
 
 "Data rendered" = first moment the first client name is in the DOM (requestAnimationFrame polling). Chromium 158.0.8127.107 headless. Local loopback, so these numbers show relative cost of the front ends, not real-world load times.
 
 Read LCP with care: the largest element is different in each UI (checked with `PerformanceObserver` entry.element: in the legacy UI it is the footer text, painted before any data; in the Angular UI it is the "Select a client" panel, painted after the lazy route chunk loads). "Data rendered" compares the same thing in both.
 
-_Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
+_Measured 2026-12-19 23:19 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 
 ## (c) Known vulnerabilities in front-end dependencies (`npm audit`)
 `node tools/metrics/audit.mjs`. Legacy = the vendor libraries in `Scripts/vendor` (listed in `tools/metrics/legacy-deps/package.json`).
@@ -47,22 +47,22 @@ Legacy findings:
 - **bootstrap** (moderate): 2 advisories, e.g. [Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes](https://github.com/advisories/GHSA-vxmc-5x29-h64v); [Bootstrap Vulnerable to Cross-Site Scripting in its Popover and Tooltip Components](https://github.com/advisories/GHSA-q58r-hwc8-rm9j)
 - **jquery** (moderate): 2 advisories, e.g. [Potential XSS vulnerability in jQuery](https://github.com/advisories/GHSA-jpcq-cgw6-v4j6); [Potential XSS vulnerability in jQuery](https://github.com/advisories/GHSA-gxr4-xjj5-5px2)
 
-_Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
+_Measured 2026-12-19 23:17 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 
 ## (d) .NET 10 API throughput (no legacy comparison)
 `node tools/metrics/api-bench.mjs`: autocannon, 20 connections, 10 s per endpoint, API and load generator on the same machine, in-memory store with seed data, Release build, logging at Warning.
 
 | Endpoint | Requests/s (avg) | Latency p50 | Latency p99 | Errors / non-2xx |
 |---|---:|---:|---:|---:|
-| `GET /health` | 44583 | 0 ms | 1 ms | 0 / 0 |
-| `GET /api/v2/clients` | 42128 | 0 ms | 2 ms | 0 / 0 |
-| `GET /api/v2/clients?search=ha` | 50819 | 0 ms | 2 ms | 0 / 0 |
-| `GET /api/v2/appointments?date=…` | 41510 | 0 ms | 2 ms | 0 / 0 |
-| `GET /api/clients (v1)` | 39447 | 0 ms | 2 ms | 0 / 0 |
+| `GET /health` | 56972 | 0 ms | 1 ms | 0 / 0 |
+| `GET /api/v2/clients` | 42698 | 0 ms | 2 ms | 0 / 0 |
+| `GET /api/v2/clients?search=ha` | 44624 | 0 ms | 2 ms | 0 / 0 |
+| `GET /api/v2/appointments?date=…` | 28945 | 0 ms | 4 ms | 0 / 0 |
+| `GET /api/clients (v1)` | 41010 | 0 ms | 2 ms | 0 / 0 |
 
 The legacy back end was not measured (it needs Windows/IIS), so there is **no before/after claim** for the API.
 
-_Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
+_Measured 2026-12-19 23:18 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 
 ## (e) Tests
 `node tools/metrics/tests.mjs`. "Skipped" = tests for another target (v2 on legacy) or for a scenario run listed on its own row. "Todo" = known legacy defects, reported but expected to fail on the legacy target.
@@ -76,9 +76,9 @@ _Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Proce
 | Playwright | smoke | 1 | 1 | 0 | - | - |
 | Playwright | legacy-ui | 5 | 5 | 0 | - | - |
 | Playwright | modern-ui | 5 | 5 | 0 | - | - |
-| Angular unit (ng test, Vitest) | adapters, error mapping, date helpers | 14 | 14 | 0 | - | - |
+| Angular unit (ng test, Vitest) | adapters, error mapping, date helpers | 15 | 15 | 0 | - | - |
 
-_Measured 2026-12-19 23:00 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
+_Measured 2026-12-19 23:19 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 
 ## (f) Lines of code
 `node tools/metrics/loc.mjs`: non-blank lines, vendor libraries and generated files excluded.
@@ -88,11 +88,11 @@ _Measured 2026-12-19 23:00 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Proce
 | legacy back end (C#) | 9 | 344 |
 | legacy back end (SQL) | 1 | 40 |
 | legacy front end (JS/HTML/CSS) | 12 | 344 |
-| modern API (C#) | 21 | 844 |
-| modern web (TS/HTML/CSS) | 34 | 1342 |
-| modern web unit tests | 4 | 120 |
+| modern API (C#) | 21 | 846 |
+| modern web (TS/HTML/CSS) | 34 | 1355 |
+| modern web unit tests | 5 | 147 |
 | contract tests | 8 | 398 |
-| e2e tests (Playwright) | 7 | 251 |
+| e2e tests (Playwright) | 7 | 255 |
 | legacy double | 1 | 167 |
 
-_Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
+_Measured 2026-12-19 23:17 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._

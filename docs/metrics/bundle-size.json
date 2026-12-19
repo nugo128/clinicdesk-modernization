@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-19T22:57:17.605Z",
+  "measuredAt": "2026-12-19T23:17:44.210Z",
   "machine": {
     "platform": "linux 6.18.44-fc-v3140",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
@@ -132,14 +132,14 @@
         "gzip": 1766
       },
       {
-        "file": "main-K3VBKVOT.js",
-        "raw": 290351,
-        "gzip": 89730
+        "file": "main-JVQRPP62.js",
+        "raw": 290384,
+        "gzip": 89775
       }
     ],
     "js": {
-      "raw": 290351,
-      "gzip": 89730
+      "raw": 290384,
+      "gzip": 89775
     },
     "css": {
       "raw": 9616,
@@ -153,44 +153,44 @@
   "modernLazy": {
     "files": [
       {
-        "file": "chunk-AYeKo_U3.js",
-        "raw": 5941,
-        "gzip": 2534
+        "file": "chunk-CBQJKo9N.js",
+        "raw": 27419,
+        "gzip": 8425
       },
       {
-        "file": "chunk-B2fQduo6.js",
-        "raw": 27266,
-        "gzip": 8381
-      },
-      {
-        "file": "chunk-Bbnhu4mT.js",
-        "raw": 227,
-        "gzip": 206
-      },
-      {
-        "file": "chunk-CgLkU6wd.js",
-        "raw": 7716,
-        "gzip": 2910
-      },
-      {
-        "file": "chunk-CxnAsfZB.js",
-        "raw": 43505,
-        "gzip": 10662
-      },
-      {
-        "file": "chunk-D9T-tjGE.js",
+        "file": "chunk-CdyvKSX9.js",
         "raw": 859,
         "gzip": 498
       },
       {
-        "file": "chunk-DX0FmTBs.js",
-        "raw": 1035,
-        "gzip": 647
+        "file": "chunk-CqWBvLZY.js",
+        "raw": 1034,
+        "gzip": 651
+      },
+      {
+        "file": "chunk-EITBPTZv.js",
+        "raw": 43503,
+        "gzip": 10664
+      },
+      {
+        "file": "chunk-EuR56X1Y.js",
+        "raw": 226,
+        "gzip": 208
+      },
+      {
+        "file": "chunk-ib8gmbQv.js",
+        "raw": 7749,
+        "gzip": 2938
+      },
+      {
+        "file": "chunk-n5s3ornF.js",
+        "raw": 6066,
+        "gzip": 2580
       }
     ],
     "js": {
-      "raw": 86549,
-      "gzip": 25838
+      "raw": 86856,
+      "gzip": 25964
     },
     "css": {
       "raw": 0,

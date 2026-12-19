@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-19T22:57:03.642Z",
+  "measuredAt": "2026-12-19T23:18:54.451Z",
   "machine": {
     "platform": "linux 6.18.44-fc-v3140",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
@@ -10,52 +10,52 @@
   "tool": "autocannon",
   "connections": 20,
   "durationSec": 10,
-  "dotnet": "SDK 10.0.116",
+  "dotnetSdk": "10.0.116",
   "results": [
     {
       "title": "GET /health",
-      "rps": 44583,
+      "rps": 56972,
       "p50": 0,
       "p99": 1,
       "errors": 0,
       "non2xx": 0,
-      "total": 490408
+      "total": 626667
     },
     {
       "title": "GET /api/v2/clients",
-      "rps": 42128,
+      "rps": 42698,
       "p50": 0,
       "p99": 2,
       "errors": 0,
       "non2xx": 0,
-      "total": 463363
+      "total": 469672
     },
     {
       "title": "GET /api/v2/clients?search=ha",
-      "rps": 50819,
+      "rps": 44624,
       "p50": 0,
       "p99": 2,
       "errors": 0,
       "non2xx": 0,
-      "total": 508234
+      "total": 446225
     },
     {
       "title": "GET /api/v2/appointments?date=…",
-      "rps": 41510,
+      "rps": 28945,
       "p50": 0,
-      "p99": 2,
+      "p99": 4,
       "errors": 0,
       "non2xx": 0,
-      "total": 415121
+      "total": 289464
     },
     {
       "title": "GET /api/clients (v1)",
-      "rps": 39447,
+      "rps": 41010,
       "p50": 0,
       "p99": 2,
       "errors": 0,
       "non2xx": 0,
-      "total": 394451
+      "total": 451138
     }
   ]
 }

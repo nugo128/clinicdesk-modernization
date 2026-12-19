@@ -26,14 +26,14 @@ with the old behaviour pinned by tests before any code changed, 8 known problems
 | Back end | ASP.NET Web API 2, .NET Framework 4.8, Windows/IIS only | .NET 10 Minimal API, runs on Linux/Windows/Docker, **0 NuGet packages, 0 build warnings** |
 | Front end | AngularJS 1.8.3 (end of life Jan 2022), jQuery 3.4.1, Bootstrap 3, 13 script/style tags, no build | Angular 22: standalone components, signals, zoneless, typed reactive forms, lazy routes |
 | API | one format, 500 on bad input | v1 kept byte-compatible **with the recorded v1 contract** for old callers + new `/api/v2` (ProblemDetails) |
-| Tests | none | 48 HTTP contract tests (6 of them in time-zone and cutover scenario runs), 5 UI scenarios run on **both** UIs, 14 Angular unit tests |
-| Front-end JS shipped (gzip) | 107.2 KB | **87.6 KB** initial (+25.2 KB lazy, loaded per screen) |
+| Tests | none | 48 HTTP contract tests (6 of them in time-zone and cutover scenario runs), 5 UI scenarios run on **both** UIs, 15 Angular unit tests |
+| Front-end JS shipped (gzip) | 107.2 KB | **87.7 KB** initial (+25.4 KB lazy, loaded per screen) |
 | Front-end CSS shipped (gzip) | 19.4 KB | **3.4 KB** |
 | Requests on first load (Clients screen) | 19 | **9** |
-| Time until client data is on screen (local, median of 10) | 150.6 ms | 145.5 ms: about the same (within run-to-run noise) |
+| Time until client data is on screen (local, median of 20) | 138.7 ms | 146.3 ms: about the same, no speed-up claimed (separate runs vary by tens of ms either way) |
 | Known vulnerabilities in front-end deps (`npm audit`) | 1 high, 2 moderate | **0** |
 
-Numbers come from [`docs/METRICS.md`](docs/METRICS.md) (scripts in `tools/metrics/`, measured on 2026-12-19 in a 2-core Linux VM).
+Numbers come from [`docs/METRICS.md`](docs/METRICS.md) (scripts in `tools/metrics/`, measured on 2026-12-19 (UTC) on a 2-core Linux VM).
 Page-load timings and API throughput are there too, with what they do and do not show.
 
 | Before | After |
