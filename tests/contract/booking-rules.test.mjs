@@ -1,7 +1,7 @@
 // Characterization: the double-booking rule (problems #2 and #3).
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { call, clearDay, book, DAY } from './helpers.mjs';
+import { call, clearDay, book, DAY, LEGACY_TARGET } from './helpers.mjs';
 
 const day = DAY.rules;
 before(() => clearDay(day));
@@ -30,8 +30,14 @@ test('a cancelled slot can be booked again', async () => {
   assert.equal(again.status, 201);
 });
 
-// @legacy-behaviour: problem #3. The check uses <= / >=, so a slot that starts exactly when another ends clashes.
-test('@legacy-behaviour back-to-back booking (10:30 after 10:00-10:30) is rejected with 409', async () => {
+// behaviour change BC-2 (problem #3, docs/RISKS.md#3): legacy used <= / >=, so a slot starting exactly when another
+// ends was rejected. Ranges are now half-open [start, end).
+test('@behaviour-change back-to-back booking (10:30 after 10:00-10:30): legacy 409, now 201', async () => {
   const r = await book(day, '10:30');
-  assert.equal(r.status, 409);
+  assert.equal(r.status, LEGACY_TARGET ? 409 : 201, r.text);
+});
+
+test('a booking ending exactly when another starts (09:30-10:00 before 10:00) follows the same rule', async () => {
+  const r = await book(day, '09:30');
+  assert.equal(r.status, LEGACY_TARGET ? 409 : 201, r.text);
 });

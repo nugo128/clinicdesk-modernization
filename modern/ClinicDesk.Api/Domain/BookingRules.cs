@@ -4,11 +4,11 @@ namespace ClinicDesk.Api.Domain;
 public static class BookingRules
 {
     /// <summary>
-    /// Do two time ranges clash? Legacy semantics, kept for now: closed ranges (&lt;= / &gt;=), so a slot that
-    /// starts exactly when another ends counts as a clash (problem #3).
+    /// Do two time ranges clash? Ranges are half-open [start, end): a slot that starts exactly when another
+    /// ends does not clash. Behaviour change BC-2 (problem #3): the legacy check used &lt;= / &gt;=.
     /// </summary>
     public static bool Overlaps(DateTimeOffset start, DateTimeOffset end, DateTimeOffset otherStart, DateTimeOffset otherEnd) =>
-        start <= otherEnd && end >= otherStart;
+        start < otherEnd && otherStart < end;
 
     /// <summary>The first booked appointment of the same doctor that clashes with the candidate, if any.</summary>
     public static Appointment? FindClash(IEnumerable<Appointment> existing, string doctor, DateTimeOffset start, DateTimeOffset end) =>
