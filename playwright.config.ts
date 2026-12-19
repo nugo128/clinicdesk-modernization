@@ -1,9 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
+import type { UiOptions } from './tests/e2e/fixtures';
 
 // PW_CHROMIUM_PATH lets a machine without Playwright's own browser download use a local Chromium.
 const launchOptions = process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {};
+const reuse = !process.env.CI;
 
-export default defineConfig({
+// E2E_TARGET picks the back end that serves the UI(s): the legacy double (spec-derived) or the .NET host.
+const target = process.env.E2E_TARGET ?? 'double';
+const servers = {
+  double: { command: 'node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100', url: 'http://127.0.0.1:5100/' }
+} as const;
+const server = servers[target as keyof typeof servers];
+if (!server) throw new Error(`unknown E2E_TARGET ${target}`);
+
+export default defineConfig<UiOptions>({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   fullyParallel: false,
@@ -12,9 +22,11 @@ export default defineConfig({
   reporter: [['list']],
   use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions, trace: 'retain-on-failure' },
   webServer: [
-    { command: 'node tools/serve-static.mjs legacy/ClinicDesk.Web 4300', url: 'http://127.0.0.1:4300/', reuseExistingServer: !process.env.CI }
+    { command: 'node tools/serve-static.mjs legacy/ClinicDesk.Web 4300', url: 'http://127.0.0.1:4300/', reuseExistingServer: reuse },
+    { command: server.command, url: server.url, reuseExistingServer: reuse }
   ],
   projects: [
-    { name: 'smoke', testMatch: /smoke\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:4300/' } }
+    { name: 'smoke', testMatch: /smoke\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:4300/' } },
+    { name: 'legacy-ui', testMatch: /scenarios\.spec\.ts/, use: { baseURL: server.url, uiKind: 'legacy', uiRoot: '/', day: '2031-03-12' } }
   ]
 });
