@@ -39,6 +39,7 @@ export interface BookingInput {
 
 export interface ClinicInfo {
   today: string; // yyyy-MM-dd at the clinic
+  now: string; // yyyy-MM-ddTHH:mm at the clinic
   doctors: string[];
   timeZone: string | null;
 }

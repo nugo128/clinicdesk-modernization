@@ -2,6 +2,6 @@
 export interface NavItem { label: string; icon: string; route?: string; legacyHref?: string }
 
 export const NAV: NavItem[] = [
-  { label: 'Appointments', icon: 'calendar', legacyHref: '/legacy/#!/appointments' },
+  { label: 'Appointments', icon: 'calendar', route: '/appointments' },
   { label: 'Clients', icon: 'users', route: '/clients' },
 ];

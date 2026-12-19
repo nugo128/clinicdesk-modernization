@@ -1,0 +1,57 @@
+@if (clinic(); as c) {
+  <div class="toolbar">
+    <div class="title">
+      <h2 id="day-title">{{ title() }}</h2>
+      @if (isToday()) { <span class="tag">Today</span> }
+    </div>
+    <div class="tools">
+      <div class="daynav" role="group" aria-label="Change day">
+        <button type="button" class="btn" aria-label="Previous day" (click)="shift(-1)"><app-icon name="chevron-left" /></button>
+        <button type="button" class="btn" [disabled]="isToday()" (click)="today()">Today</button>
+        <button type="button" class="btn" aria-label="Next day" (click)="shift(1)"><app-icon name="chevron-right" /></button>
+      </div>
+      <label for="day-input" class="visually-hidden">Day</label>
+      <input id="day-input" class="input day-input tnum" type="date" [value]="day()" (change)="go($any($event.target).value)" />
+      <button type="button" class="btn btn-primary" (click)="newBooking()" title="New booking"><app-icon name="plus" [size]="18" />New booking</button>
+    </div>
+  </div>
+
+  <p class="summary" aria-live="polite" [attr.data-day]="loadedDay()">
+    <span><b class="tnum">{{ booked().length }}</b> booked</span>
+    <span><b class="tnum">{{ cancelled().length }}</b> cancelled</span>
+    @if (c.timeZone) { <span class="muted">Clinic time · {{ c.timeZone }}</span> }
+  </p>
+
+  @if (failed()) {
+    <div class="form-alert" role="alert"><strong>Could not load the day</strong>Check the connection and try again.</div>
+  }
+
+  <app-day-grid [doctors]="c.doctors" [appointments]="appointments()" [nowMinutes]="nowMinutes()"
+                (cancel)="askCancel($event)" (pick)="newBooking($event)" />
+
+  @if (loadedDay() && booked().length === 0) {
+    <div class="empty card">
+      <p><strong>No appointments on {{ title() }}</strong></p>
+      <p class="muted">Pick a free slot in the grid or use New booking.</p>
+    </div>
+  }
+
+  @if (cancelled().length) {
+    <section class="cancelled" aria-labelledby="cancelled-title">
+      <h3 id="cancelled-title">Cancelled <span class="muted tnum">{{ cancelled().length }}</span></h3>
+      <ul class="card">
+        @for (a of cancelled(); track a.id) {
+          <li data-testid="appt" [attr.data-start]="hhmm(a.start)">
+            <span class="tnum time">{{ hhmm(a.start) }} – {{ hhmm(a.end) }}</span>
+            <span class="name">{{ a.clientName }}</span>
+            <span class="muted doc">{{ a.doctor }}</span>
+            <span class="pill pill-cancelled"><app-icon name="x-circle" [size]="14" /><span>Cancelled</span></span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <app-booking-dialog [doctors]="c.doctors" (booked)="onBooked($event)" />
+  <app-confirm-cancel (confirmed)="doCancel($event)" />
+}

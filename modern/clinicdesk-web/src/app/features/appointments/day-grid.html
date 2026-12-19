@@ -1,0 +1,62 @@
+@if (wide()) {
+<div class="grid card" [style.--cols]="doctors().length">
+  <div class="grid-head" role="row">
+    <div class="gutter-head"></div>
+    @for (col of columns(); track col.doctor) {
+      <div class="doc-head">
+        <span class="mono" aria-hidden="true">{{ initials(col.doctor) }}</span>
+        <div class="doc-text">
+          <span class="doc-name">{{ col.doctor }}</span>
+          <span class="doc-count tnum">{{ col.items.length }} booked</span>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="grid-scroll">
+    <div class="grid-body" [style.height.px]="rows * 28">
+      <div class="gutter" aria-hidden="true">
+        @for (h of hours; track h) { <span class="hour tnum" [style.top.px]="(h * 60 - 480) / 15 * 28">{{ label(h) }}</span> }
+      </div>
+      @for (col of columns(); track col.doctor) {
+        <div class="col" (click)="onColumnClick($event, col.doctor)" [attr.aria-label]="col.doctor + ' schedule'" role="group">
+          @for (a of col.items; track a.id) {
+            <article class="appt {{ size(a) }}" [class.up-next]="a.id === col.upNext" data-testid="appt" [attr.data-start]="hhmm(a.start)"
+                     [style.top.px]="top(a)" [style.height.px]="height(a)">
+              <div class="appt-body">
+                <span class="appt-time tnum">{{ hhmm(a.start) }} – {{ hhmm(a.end) }}</span>
+                <span class="appt-name">{{ a.clientName }}</span>
+                @if (a.reason) { <span class="appt-reason">{{ a.reason }}</span> }
+              </div>
+              <div class="appt-ctl">
+                <span class="pill pill-booked"><app-icon name="calendar-check" [size]="14" /><span>Booked</span></span>
+                <button type="button" class="btn btn-quiet appt-action" (click)="cancel.emit(a)"
+                        [attr.aria-label]="'Cancel appointment for ' + a.clientName + ' at ' + hhmm(a.start)">Cancel</button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+      @if (nowTop() !== null) {
+        <div class="now-line" [style.top.px]="nowTop()" aria-hidden="true"></div>
+      }
+    </div>
+  </div>
+</div>
+} @else {
+<ol class="agenda">
+  @for (a of agenda(); track a.id) {
+    <li class="agenda-card card" data-testid="appt" [attr.data-start]="hhmm(a.start)">
+      <div class="a-time"><b class="tnum">{{ hhmm(a.start) }}</b><span class="tnum">{{ minutes(a) }} min</span></div>
+      <div class="a-body">
+        <span class="a-name">{{ a.clientName }}</span>
+        <span class="a-meta">{{ a.reason ? a.reason + ' · ' : '' }}{{ a.doctor }}</span>
+        <div class="a-ctl">
+          <span class="pill pill-booked"><app-icon name="calendar-check" [size]="14" /><span>Booked</span></span>
+          <button type="button" class="btn btn-quiet" (click)="cancel.emit(a)"
+                  [attr.aria-label]="'Cancel appointment for ' + a.clientName + ' at ' + hhmm(a.start)">Cancel</button>
+        </div>
+      </div>
+    </li>
+  }
+</ol>
+}

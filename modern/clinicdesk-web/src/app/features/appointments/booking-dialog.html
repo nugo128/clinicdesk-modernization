@@ -1,0 +1,59 @@
+<dialog #dialog class="sheet" aria-labelledby="booking-title">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="sheet-head">
+      <h2 id="booking-title">New booking</h2>
+      <button type="button" class="btn btn-ghost close" aria-label="Close" (click)="close()"><app-icon name="x" /></button>
+    </div>
+    <div class="sheet-body">
+      @if (error(); as e) {
+        <div class="form-alert" role="alert">
+          <strong>{{ e.title }}</strong>
+          @if (e.detail && e.detail !== e.title) { <p>{{ e.detail }}</p> }
+          @for (f of e.fieldErrors | keyvalue; track f.key) { <p>{{ f.value[0] }}</p> }
+        </div>
+      }
+      <div class="field">
+        <label for="b-client">Client</label>
+        <select id="b-client" class="input" formControlName="clientId" [attr.aria-invalid]="invalid('clientId')">
+          <option [ngValue]="null" disabled>Choose a client</option>
+          @for (c of clients(); track c.id) { <option [ngValue]="c.id">{{ c.fullName }}</option> }
+        </select>
+        @if (invalid('clientId')) { <p class="field-error"><app-icon name="alert" [size]="16" />Choose a client.</p> }
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="b-doctor">Doctor</label>
+          <select id="b-doctor" class="input" formControlName="doctor">
+            @for (d of doctors(); track d) { <option [value]="d">{{ d }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-date">Date</label>
+          <input id="b-date" class="input tnum" type="date" formControlName="date" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="b-time">Time</label>
+          <select id="b-time" class="input tnum" formControlName="time">
+            @for (t of times; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-duration">Duration</label>
+          <select id="b-duration" class="input" formControlName="durationMinutes">
+            @for (d of durations; track d) { <option [ngValue]="d">{{ d }} min</option> }
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-reason">Reason <span class="muted" style="font-weight:400">optional</span></label>
+        <input id="b-reason" class="input" formControlName="reason" maxlength="200" />
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-ghost" (click)="close()">Discard</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Booking…' : 'Book appointment' }}</button>
+    </div>
+  </form>
+</dialog>

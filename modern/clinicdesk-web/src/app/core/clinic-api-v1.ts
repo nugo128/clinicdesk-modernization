@@ -18,8 +18,9 @@ export class ClinicApiV1 extends ClinicApi {
   clinic(): Observable<ClinicInfo> {
     // v1 has no clinic endpoint; like the legacy UI, fall back to the browser's date.
     const d = new Date();
-    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return of({ today, doctors: DOCTORS, timeZone: null });
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const today = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    return of({ today, now: `${today}T${p2(d.getHours())}:${p2(d.getMinutes())}`, doctors: DOCTORS, timeZone: null });
   }
 
   searchClients(search: string): Observable<Client[]> {

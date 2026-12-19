@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'clients' },
+  { path: '', pathMatch: 'full', redirectTo: 'appointments' },
+  {
+    path: 'appointments',
+    title: 'Appointments · ClinicDesk',
+    loadComponent: () => import('./features/appointments/appointments-page').then((m) => m.AppointmentsPage),
+  },
   {
     path: 'clients',
     title: 'Clients · ClinicDesk',
@@ -12,5 +17,5 @@ export const routes: Routes = [
       { path: ':id', loadComponent: () => import('./features/clients/client-form').then((m) => m.ClientForm) },
     ],
   },
-  { path: '**', redirectTo: 'clients' },
+  { path: '**', redirectTo: 'appointments' },
 ];
