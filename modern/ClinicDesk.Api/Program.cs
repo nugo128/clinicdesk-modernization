@@ -7,6 +7,25 @@ using ClinicDesk.Api.Reminders;
 using ClinicDesk.Api.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Problem #7: no secrets in source. Settings come from appsettings*.json (non-secret defaults) and are overridden by
+// environment variables (Sms__ApiKey, Storage__DataFile, Clinic__TimeZone, ...) or user-secrets in development.
+if (builder.Configuration.GetValue<bool>("Sms:Enabled")
+    && (string.IsNullOrWhiteSpace(builder.Configuration["Sms:ApiKey"]) || string.IsNullOrWhiteSpace(builder.Configuration["Sms:GatewayUrl"])))
+{
+    throw new InvalidOperationException("Sms:Enabled is true but Sms:GatewayUrl or Sms:ApiKey is missing (set Sms__GatewayUrl / Sms__ApiKey).");
+}
+
+// Structured logs: JSON lines outside Development, one line per request with method, path, status and duration.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddJsonConsole(o => o.IncludeScopes = true);
+}
+builder.Services.AddHttpLogging(o => o.LoggingFields =
+    Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestMethod | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPath |
+    Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponseStatusCode | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.Duration);
+builder.Services.AddHealthChecks().AddCheck<StoreHealthCheck>("store");
 // Problem #4: the legacy app used DateTime.Now (the web server's clock and zone). The clinic's zone is now explicit
 // and time comes from TimeProvider, so "today" and "in the past" mean the same thing on any server.
 var clinicZone = TimeZoneInfo.FindSystemTimeZoneById(builder.Configuration["Clinic:TimeZone"] ?? "Europe/London");
@@ -18,8 +37,9 @@ if (!builder.Environment.IsProduction() && DateTimeOffset.TryParse(builder.Confi
 }
 builder.Services.AddSingleton(time);
 builder.Services.AddSingleton(sp => new ClinicClock(sp.GetRequiredService<TimeProvider>(), clinicZone));
-builder.Services.AddSingleton<IClinicStore>(sp =>
-    new InMemoryClinicStore(sp.GetRequiredService<ClinicClock>(), builder.Configuration["Storage:DataFile"]));
+var dataFile = builder.Configuration["Storage:DataFile"];
+if (!string.IsNullOrWhiteSpace(dataFile)) dataFile = Path.Combine(builder.Environment.ContentRootPath, dataFile);
+builder.Services.AddSingleton<IClinicStore>(sp => new InMemoryClinicStore(sp.GetRequiredService<ClinicClock>(), dataFile));
 builder.Services.AddSingleton<ClinicService>();
 
 builder.Services.AddSingleton<ReminderOutbox>();
@@ -30,11 +50,13 @@ else
     builder.Services.AddSingleton<IReminderSender, LogOnlyReminderSender>();
 
 var app = builder.Build();
+app.UseHttpLogging();
 
 // Web API 2 compatibility: unhandled errors on /api answer 500 {"Message":"An error has occurred."}.
 app.UseExceptionHandler(errors => errors.Run(ctx =>
     V1Json.Message(StatusCodes.Status500InternalServerError, "An error has occurred.").ExecuteAsync(ctx)));
 
+app.MapHealthChecks("/health");
 app.MapClientsV1();
 app.MapAppointmentsV1();
 app.UseLegacyUi("/");
