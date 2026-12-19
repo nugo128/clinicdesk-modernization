@@ -36,8 +36,8 @@ jobs:
       - name: Build the .NET 10 API (0 warnings allowed)
         run: dotnet build modern/ClinicDesk.Api -c Release -warnaserror
 
-      - name: legacy/ is frozen since m1
-        run: git diff --exit-code m1 HEAD -- legacy/
+      - name: legacy/ is frozen since milestone m1 (d621349, see docs/MILESTONES.md)
+        run: git diff --exit-code d621349308ff19354e31b12573da0e02210258c3 HEAD -- legacy/
 
       - name: Contract suite against the legacy double (spec-derived)
         run: |

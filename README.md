@@ -1,6 +1,6 @@
 # ClinicDesk: upgrading a legacy .NET + AngularJS app, tests first
 
-**A sample legacy app (.NET Framework 4.8 Web API 2 + AngularJS 1.8) moved to .NET 10 + Angular 22 in small, tagged steps,
+**A sample legacy app (.NET Framework 4.8 Web API 2 + AngularJS 1.8) moved to .NET 10 + Angular 22 in small, recorded steps,
 with the old behaviour pinned by tests before any code changed, 8 known problems fixed, and every number measured.**
 
 [![ci](https://github.com/nugo128/clinicdesk-modernization/actions/workflows/ci.yml/badge.svg)](https://github.com/nugo128/clinicdesk-modernization/actions/workflows/ci.yml)
@@ -40,7 +40,7 @@ Page-load timings and API throughput are there too, with what they do and do not
 
 <p><img src="docs/screenshots/after-appointments-dark.png" width="62%" alt="Dark theme"> <img src="docs/screenshots/after-phone.png" width="22%" alt="Phone layout: agenda cards"></p>
 
-## How it was done: 6 steps, each tagged
+## How it was done: 6 steps (each one a [milestone commit](docs/MILESTONES.md))
 
 ```mermaid
 flowchart LR
@@ -51,17 +51,17 @@ flowchart LR
    **byte for byte**, and 5 UI scenarios (search, create client, book, double-book, cancel). Wrong behaviour was recorded
    too and labelled `@legacy-behaviour`, so fixing it later is a visible decision, not an accident.
 2. **Replace the back end behind the same contract** (`m2`). A .NET 10 host answers `/api/*` with the same bytes and
-   serves the old AngularJS files unchanged. The test files did not change (`git diff m1 m2 -- tests/` is empty).
+   serves the old AngularJS files unchanged. The test files did not change (`git diff d621349 d4d171e -- tests/` is empty).
 3. **Harden it** (`m3`): domain layer, async storage interface, clinic time zone, background reminders, config from
    the environment, health check, structured logs, and a new `/api/v2`. Two behaviour fixes, each in its own
    `behaviour change:` commit with the test change and a note in [`RISKS.md`](docs/RISKS.md).
 4. **Move the screens** (`m4`): Angular at `/`, the old UI at `/legacy/`. Clients first (Appointments linked to the old
    screen), then Appointments. The same Playwright scenarios run against **both** UIs through one page object each.
 5. **Cut over** (`m5`): Angular switches to v2 (one provider line); the old UI is off by default but can be switched back
-   on with one setting; v1 stays on for old integrations behind `Features:ApiV1`. `legacy/` untouched since `m1` (CI checks it).
+   on with one setting; v1 stays on for old integrations behind `Features:ApiV1`. `legacy/` untouched since `m1` (CI checks it against commit `d621349`).
 6. **Prove it** (`m6`): metrics, diagrams, Docker image, CI, the live side-by-side demo.
 
-More: [migration plan](docs/MIGRATION_PLAN.md) · [architecture + diagrams](docs/ARCHITECTURE.md) · [decisions](docs/DECISIONS.md) · [risks](docs/RISKS.md) · [metrics](docs/METRICS.md)
+More: [milestones](docs/MILESTONES.md) · [migration plan](docs/MIGRATION_PLAN.md) · [architecture + diagrams](docs/ARCHITECTURE.md) · [decisions](docs/DECISIONS.md) · [risks](docs/RISKS.md) · [metrics](docs/METRICS.md)
 
 ```mermaid
 flowchart LR
@@ -95,7 +95,7 @@ flowchart LR
 - **Deliberate changes** (500 → 400, back-to-back bookings): one commit each, tests show old and new side by side.
 - **Time zones**: one clock for the whole app; tested with a UTC server and a UTC+4 clinic.
 - **Hybrid period**: route-level strangler instead of ngUpgrade (why: [ADR-1](docs/DECISIONS.md)).
-- **Rollback**: every milestone is a tag that builds and tests green; old UI and v1 API are config switches.
+- **Rollback**: every [milestone](docs/MILESTONES.md) is a commit that builds and tests green; old UI and v1 API are config switches.
 - **Vulnerable dependencies**: 3 `npm audit` findings in the legacy libraries (1 high), 0 after.
 
 Details: [`docs/RISKS.md`](docs/RISKS.md).

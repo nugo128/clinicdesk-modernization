@@ -4,9 +4,9 @@ The legacy app here is a **sample built for this case study**. The risks are the
 this kind has; each one below says what was done about it in this repo and where to see it.
 
 ## 1. Behaviour drift (the new system quietly does something different)
-- **Characterization tests first** (tag `m1`): 28 HTTP contract tests (26 on current behaviour, 2 known-defect probes) with golden fixtures compared byte for byte,
+- **Characterization tests first** (milestone `m1`, commit `d621349`): 28 HTTP contract tests (26 on current behaviour, 2 known-defect probes) with golden fixtures compared byte for byte,
   plus 5 UI scenarios, all recorded before any migration code existed.
-- The same suites ran unchanged against the .NET 10 API at `m2` (`git diff m1 m2 -- tests/` is empty).
+- The same suites ran unchanged against the .NET 10 API at `m2` (`git diff d621349 d4d171e -- tests/` is empty).
 - Wrong legacy behaviour was recorded too (tests named `@legacy-behaviour`), so fixing it is a visible, deliberate step.
 
 ## 2. Contract break for other callers
@@ -46,7 +46,7 @@ The contract tests show both sides: with `CONTRACT_TARGET=legacy` they assert th
 - Both UIs pass the same Playwright scenarios through one page object each, so "the new screen does what the old one did" is tested.
 
 ## 7. Rollback
-- Every milestone is a tag (`m0` … `m6`) and builds and tests green on its own.
+- Every milestone (`m0` … `m6`, commits listed in `docs/MILESTONES.md`) builds and tests green on its own.
 - After cutover the legacy UI is still in the repo and can be served again with `LegacyUi:Enabled=true` (config only).
 - v1 API can be switched off and on with `Features:ApiV1`.
 

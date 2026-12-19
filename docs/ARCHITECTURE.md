@@ -2,7 +2,7 @@
 
 > The "before" app is a **sample legacy app written for this case study**, not client code.
 
-## 1. Before (tag `m0`): sample legacy app
+## 1. Before (milestone `m0`): sample legacy app
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
   CFG -.-> API
 ```
 
-## 2. During the strangler period (tags `m2`–`m4`)
+## 2. During the strangler period (milestones `m2`–`m4`)
 
 ```mermaid
 flowchart LR
@@ -54,7 +54,7 @@ The legacy UI never changed: the new host serves its files from `legacy/ClinicDe
 calls with the same bytes the old back end produced. That is what made it safe to replace the back end first (M2)
 and the screens later (M4).
 
-## 3. After cutover (tags `m5`–`m6`)
+## 3. After cutover (milestones `m5`–`m6`)
 
 ```mermaid
 flowchart LR
@@ -100,7 +100,7 @@ sequenceDiagram
 ## Where things live
 | Path | What |
 |---|---|
-| `legacy/` | The frozen sample legacy app (unchanged since tag `m1`) |
+| `legacy/` | The frozen sample legacy app (unchanged since milestone `m1`, commit `d621349`) |
 | `modern/ClinicDesk.Api/Domain` | Models, `BookingRules`, validation, `ClinicClock` |
 | `modern/ClinicDesk.Api/Application` | `ClinicService` (use cases shared by v1 and v2) |
 | `modern/ClinicDesk.Api/Storage` | `IClinicStore`, in-memory store with JSON persistence, seed data |
