@@ -6,8 +6,17 @@ using ClinicDesk.Api.Hosting;
 using ClinicDesk.Api.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton(sp => new ClinicClock(sp.GetRequiredService<TimeProvider>(), TimeZoneInfo.Local));
+// Problem #4: the legacy app used DateTime.Now (the web server's clock and zone). The clinic's zone is now explicit
+// and time comes from TimeProvider, so "today" and "in the past" mean the same thing on any server.
+var clinicZone = TimeZoneInfo.FindSystemTimeZoneById(builder.Configuration["Clinic:TimeZone"] ?? "Europe/London");
+TimeProvider time = TimeProvider.System;
+if (!builder.Environment.IsProduction() && DateTimeOffset.TryParse(builder.Configuration["Clinic:FixedNow"],
+        System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var fixedNow))
+{
+    time = new FixedTimeProvider(fixedNow);
+}
+builder.Services.AddSingleton(time);
+builder.Services.AddSingleton(sp => new ClinicClock(sp.GetRequiredService<TimeProvider>(), clinicZone));
 builder.Services.AddSingleton<IClinicStore>(sp =>
     new InMemoryClinicStore(sp.GetRequiredService<ClinicClock>(), builder.Configuration["Storage:DataFile"]));
 builder.Services.AddSingleton<ClinicService>();

@@ -42,6 +42,14 @@ jobs:
           BASE_URL=http://127.0.0.1:5200 DEFECTS_FIXED=1 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
           kill %1
 
+      - name: Clinic time zone scenario (problem 4) against the .NET 10 API
+        run: |
+          TZ=UTC ASPNETCORE_ENVIRONMENT=Testing Clinic__TimeZone=Asia/Tbilisi Clinic__FixedNow=2031-03-09T22:30:00Z \
+            dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --urls http://127.0.0.1:5201 &
+          node tools/wait-for.mjs http://127.0.0.1:5201/
+          BASE_URL=http://127.0.0.1:5201 CLINIC_TZ_SCENARIO=1 node --test tests/contract/clinic-time.test.mjs
+          kill %1
+
       - name: Playwright, UI served by the legacy double
         run: E2E_TARGET=double npx playwright test --project=legacy-ui
 
