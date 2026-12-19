@@ -12,6 +12,7 @@ var app = builder.Build();
 app.UseExceptionHandler(errors => errors.Run(ctx =>
     V1Json.Message(StatusCodes.Status500InternalServerError, "An error has occurred.").ExecuteAsync(ctx)));
 
+app.MapClientsV1();
 app.UseLegacyUi("/");
 
 app.Run();
