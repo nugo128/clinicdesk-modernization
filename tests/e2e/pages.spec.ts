@@ -22,7 +22,11 @@ test('pages demo: both UIs load, share the mock data and show no console errors'
   await expect(legacy.getByText('Demo · in-browser mock API, no server')).toBeVisible();
 
   // Book in the modern pane on tomorrow, then see it in the legacy pane.
-  const tomorrow = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); });
+  // local calendar date (toISOString would give the UTC date, which is "today" near midnight in UTC+ zones)
+  const tomorrow = await page.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   await modern.getByLabel('Day', { exact: true }).fill(tomorrow);
   await modern.getByLabel('Day', { exact: true }).dispatchEvent('change');
   await expect(modern.locator('.summary')).toHaveAttribute('data-day', tomorrow);

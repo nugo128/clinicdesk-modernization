@@ -218,5 +218,7 @@
     tag.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:2147483647;font:500 13px/1.4 system-ui,sans-serif;' +
       'background:#1A1F1E;color:#F6F5F1;padding:4px 8px;border-radius:6px;opacity:.85;pointer-events:none';
     document.body.appendChild(tag);
+    // keep the last rows and buttons reachable: the page can scroll past the label
+    document.body.style.paddingBottom = '40px';
   });
 })();
