@@ -21,7 +21,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm ci
+        working-directory: modern/clinicdesk-web
       - run: npx playwright install --with-deps chromium
+
+      - name: Angular unit tests (ng test, Vitest)
+        run: npm test -- --watch=false
+        working-directory: modern/clinicdesk-web
+
+      - name: Angular production build
+        run: npm run build
+        working-directory: modern/clinicdesk-web
 
       - name: Build the .NET 10 API (0 warnings allowed)
         run: dotnet build modern/ClinicDesk.Api -c Release -warnaserror
@@ -37,7 +47,7 @@ jobs:
 
       - name: Same contract suite against the .NET 10 API
         run: |
-          ASPNETCORE_ENVIRONMENT=Testing dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --urls http://127.0.0.1:5200 &
+          ASPNETCORE_ENVIRONMENT=Testing dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --contentRoot $PWD/modern/ClinicDesk.Api --urls http://127.0.0.1:5200 &
           node tools/wait-for.mjs http://127.0.0.1:5200/
           BASE_URL=http://127.0.0.1:5200 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
           kill %1
@@ -45,7 +55,7 @@ jobs:
       - name: Clinic time zone scenario (problem 4) against the .NET 10 API
         run: |
           TZ=UTC ASPNETCORE_ENVIRONMENT=Testing Clinic__TimeZone=Asia/Tbilisi Clinic__FixedNow=2031-03-09T22:30:00Z \
-            dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --urls http://127.0.0.1:5201 &
+            dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --contentRoot $PWD/modern/ClinicDesk.Api --urls http://127.0.0.1:5201 &
           node tools/wait-for.mjs http://127.0.0.1:5201/
           BASE_URL=http://127.0.0.1:5201 CLINIC_TZ_SCENARIO=1 node --test tests/contract/clinic-time.test.mjs
           kill %1
@@ -53,7 +63,7 @@ jobs:
       - name: Playwright, UI served by the legacy double
         run: E2E_TARGET=double npx playwright test --project=legacy-ui
 
-      - name: Playwright, UI served by the .NET 10 host
+      - name: Playwright, legacy and Angular UIs served by the .NET 10 host
         run: npx playwright test
 
       - uses: actions/upload-artifact@v4

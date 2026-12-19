@@ -1,6 +1,7 @@
 import { test as base, expect, type ConsoleMessage } from '@playwright/test';
 import type { ClinicUi } from './pages/clinic-ui';
 import { LegacyUi } from './pages/legacy-ui';
+import { ModernUi } from './pages/modern-ui';
 
 export interface UiOptions {
   uiKind: 'legacy' | 'modern';
@@ -26,8 +27,7 @@ export const test = base.extend<UiOptions & { ui: ClinicUi; allowHttpErrors: num
     };
     page.on('console', onConsole);
     page.on('pageerror', (e) => errors.push(e.message));
-    if (uiKind !== 'legacy') throw new Error(`no page object for ${uiKind} yet`);
-    await use(new LegacyUi(page, uiRoot));
+    await use(uiKind === 'legacy' ? new LegacyUi(page, uiRoot) : new ModernUi(page));
     expect(errors, 'console errors').toEqual([]);
   }
 });

@@ -21,6 +21,15 @@ public static partial class LegacyUiHosting
 
         var files = new PhysicalFileProvider(root);
         var prefix = new PathString(requestPath.TrimEnd('/'));
+        if (prefix.HasValue)
+        {
+            // AngularJS resolves its templates relative to the page, so /legacy must end with a slash.
+            app.Use((ctx, next) =>
+            {
+                if (ctx.Request.Path.Equals(prefix)) { ctx.Response.Redirect(prefix + "/"); return Task.CompletedTask; }
+                return next(ctx);
+            });
+        }
         app.UseWhen(ctx => IsPublic(ctx.Request.Path, prefix), branch =>
         {
             branch.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files, RequestPath = prefix });

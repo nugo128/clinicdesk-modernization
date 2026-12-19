@@ -31,7 +31,7 @@ result.contract['legacy double (spec-derived)'] = contract('http://127.0.0.1:519
 double.kill();
 
 if (existsSync(API_DLL)) {
-  const api = start('dotnet', [API_DLL, '--urls', 'http://127.0.0.1:5290'], { ASPNETCORE_ENVIRONMENT: 'Testing' });
+  const api = start('dotnet', [API_DLL, '--contentRoot', join(ROOT, 'modern/ClinicDesk.Api'), '--urls', 'http://127.0.0.1:5290'], { ASPNETCORE_ENVIRONMENT: 'Testing' });
   await up('http://127.0.0.1:5290/health');
   result.contract['.NET 10 API'] = contract('http://127.0.0.1:5290');
   api.kill();

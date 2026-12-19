@@ -32,6 +32,10 @@ export default defineConfig<UiOptions>({
   ],
   projects: [
     { name: 'smoke', testMatch: /smoke\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:4300/' } },
-    { name: 'legacy-ui', testMatch: /scenarios\.spec\.ts/, use: { baseURL: server.url, uiKind: 'legacy', uiRoot: '/', day: '2031-03-12' } }
+    // On the .NET host the legacy UI lives at /legacy/ since M4; the legacy double still serves it at /.
+    { name: 'legacy-ui', testMatch: /scenarios\.spec\.ts/, use: { baseURL: server.url, uiKind: 'legacy', uiRoot: target === 'dotnet' ? '/legacy/' : '/', day: '2031-03-12' } },
+    ...(target === 'dotnet'
+      ? [{ name: 'modern-ui', testMatch: /scenarios\.spec\.ts/, use: { baseURL: server.url, uiKind: 'modern' as const, day: '2031-03-13' } }]
+      : [])
   ]
 });
