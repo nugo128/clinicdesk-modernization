@@ -1,4 +1,5 @@
 using ClinicDesk.Api.Domain;
+using ClinicDesk.Api.Reminders;
 using ClinicDesk.Api.Storage;
 
 namespace ClinicDesk.Api.Application;
@@ -6,7 +7,7 @@ namespace ClinicDesk.Api.Application;
 /// <summary>
 /// Use cases shared by API v1 and v2. Business rules live here and in Domain/, not in the endpoints.
 /// </summary>
-public sealed class ClinicService(IClinicStore store, ClinicClock clock)
+public sealed class ClinicService(IClinicStore store, ClinicClock clock, ReminderOutbox reminders)
 {
     public ClinicClock Clock => clock;
 
@@ -48,7 +49,11 @@ public sealed class ClinicService(IClinicStore store, ClinicClock clock)
         var result = await store.BookAsync(candidate, ct).ConfigureAwait(false);
         if (result.UnknownClient) return Outcome.Fail<AppointmentView>(Failure.UnknownClient);
         if (result.Clash is not null) return Outcome.Fail<AppointmentView>(Failure.Clash);
-        return Outcome.Success<AppointmentView>(result.Booked!);
+
+        var booked = result.Booked!.Appointment;
+        var client = await store.GetClientAsync(booked.ClientId, ct).ConfigureAwait(false);
+        if (!string.IsNullOrEmpty(client?.Phone)) reminders.TryEnqueue(new Reminder(booked.Id, client.Phone, booked.Doctor, booked.Start));
+        return Outcome.Success(result.Booked!);
     }
 
     public Task<AppointmentView?> CancelAsync(int id, CancellationToken ct) => store.CancelAsync(id, ct);

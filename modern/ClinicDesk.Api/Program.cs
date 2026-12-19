@@ -3,6 +3,7 @@ using ClinicDesk.Api.Application;
 using ClinicDesk.Api.Domain;
 using ClinicDesk.Api.Endpoints.V1;
 using ClinicDesk.Api.Hosting;
+using ClinicDesk.Api.Reminders;
 using ClinicDesk.Api.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,13 @@ builder.Services.AddSingleton(sp => new ClinicClock(sp.GetRequiredService<TimePr
 builder.Services.AddSingleton<IClinicStore>(sp =>
     new InMemoryClinicStore(sp.GetRequiredService<ClinicClock>(), builder.Configuration["Storage:DataFile"]));
 builder.Services.AddSingleton<ClinicService>();
+
+builder.Services.AddSingleton<ReminderOutbox>();
+builder.Services.AddHostedService<ReminderWorker>();
+if (builder.Configuration.GetValue<bool>("Sms:Enabled"))
+    builder.Services.AddHttpClient<IReminderSender, HttpReminderSender>();
+else
+    builder.Services.AddSingleton<IReminderSender, LogOnlyReminderSender>();
 
 var app = builder.Build();
 
