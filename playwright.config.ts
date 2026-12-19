@@ -6,9 +6,14 @@ const launchOptions = process.env.PW_CHROMIUM_PATH ? { executablePath: process.e
 const reuse = !process.env.CI;
 
 // E2E_TARGET picks the back end that serves the UI(s): the legacy double (spec-derived) or the .NET host.
-const target = process.env.E2E_TARGET ?? 'double';
+const target = process.env.E2E_TARGET ?? 'dotnet';
 const servers = {
-  double: { command: 'node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100', url: 'http://127.0.0.1:5100/' }
+  double: { command: 'node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100', url: 'http://127.0.0.1:5100/', env: {} },
+  dotnet: {
+    command: 'dotnet run --project modern/ClinicDesk.Api -c Release --no-launch-profile -- --urls http://127.0.0.1:5200',
+    url: 'http://127.0.0.1:5200/',
+    env: { ASPNETCORE_ENVIRONMENT: 'Testing' }
+  }
 } as const;
 const server = servers[target as keyof typeof servers];
 if (!server) throw new Error(`unknown E2E_TARGET ${target}`);
@@ -23,7 +28,7 @@ export default defineConfig<UiOptions>({
   use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions, trace: 'retain-on-failure' },
   webServer: [
     { command: 'node tools/serve-static.mjs legacy/ClinicDesk.Web 4300', url: 'http://127.0.0.1:4300/', reuseExistingServer: reuse },
-    { command: server.command, url: server.url, reuseExistingServer: reuse }
+    { command: server.command, url: server.url, env: server.env, reuseExistingServer: reuse, timeout: 120_000 }
   ],
   projects: [
     { name: 'smoke', testMatch: /smoke\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:4300/' } },

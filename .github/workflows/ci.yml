@@ -8,9 +8,14 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -18,14 +23,29 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
 
+      - name: Build the .NET 10 API (0 warnings allowed)
+        run: dotnet build modern/ClinicDesk.Api -c Release -warnaserror
+
+      - name: legacy/ is frozen since m1
+        run: git diff --exit-code m1 HEAD -- legacy/
+
       - name: Contract suite against the legacy double (spec-derived)
         run: |
           node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100 &
           node tools/wait-for.mjs http://127.0.0.1:5100/
           BASE_URL=http://127.0.0.1:5100 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
+
+      - name: Same contract suite against the .NET 10 API
+        run: |
+          ASPNETCORE_ENVIRONMENT=Testing dotnet modern/ClinicDesk.Api/bin/Release/net10.0/ClinicDesk.Api.dll --urls http://127.0.0.1:5200 &
+          node tools/wait-for.mjs http://127.0.0.1:5200/
+          BASE_URL=http://127.0.0.1:5200 DEFECTS_FIXED=1 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
           kill %1
 
-      - name: Playwright (legacy UI)
+      - name: Playwright, UI served by the legacy double
+        run: E2E_TARGET=double npx playwright test --project=legacy-ui
+
+      - name: Playwright, UI served by the .NET 10 host
         run: npx playwright test
 
       - uses: actions/upload-artifact@v4
