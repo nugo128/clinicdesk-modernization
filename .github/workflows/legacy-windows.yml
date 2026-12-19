@@ -1,0 +1,46 @@
+# EXPERIMENTAL: builds the SAMPLE legacy back end (.NET Framework 4.8, Web API 2) on Windows, runs it on
+# IIS Express + SQL Server LocalDB, and points the same contract suite at it.
+# Manual trigger only. It is not part of the required checks: the Linux CI uses the spec-derived legacy double.
+name: legacy-windows (experimental)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  legacy-contract:
+    runs-on: windows-2022
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: nuget/setup-nuget@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore and build the legacy solution
+        run: |
+          nuget restore legacy/ClinicDesk.Legacy.sln -PackagesDirectory legacy/packages
+          msbuild legacy/ClinicDesk.Legacy.sln /p:Configuration=Release /v:minimal
+
+      - name: Create the LocalDB database
+        shell: pwsh
+        run: |
+          sqllocaldb create MSSQLLocalDB -s
+          sqlcmd -S "(localdb)\MSSQLLocalDB" -Q "IF DB_ID('ClinicDesk') IS NULL CREATE DATABASE ClinicDesk"
+
+      - name: Start IIS Express on :8080
+        shell: pwsh
+        run: |
+          $site = Resolve-Path legacy/ClinicDesk.Web
+          Start-Process -FilePath "C:\Program Files\IIS Express\iisexpress.exe" -ArgumentList "/path:$site /port:8080" -WindowStyle Hidden
+          for ($i = 0; $i -lt 60; $i++) {
+            try { Invoke-WebRequest http://localhost:8080/api/clients -UseBasicParsing | Out-Null; exit 0 } catch { Start-Sleep 2 }
+          }
+          throw "IIS Express did not answer"
+
+      - name: Contract suite against the real legacy back end
+        env:
+          BASE_URL: http://localhost:8080
+        run: node --test --test-concurrency=1 "tests/contract/*.test.mjs"

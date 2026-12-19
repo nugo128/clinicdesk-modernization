@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Contract suite against the legacy double (spec-derived)
+        run: |
+          node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100 &
+          node tools/wait-for.mjs http://127.0.0.1:5100/
+          BASE_URL=http://127.0.0.1:5100 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
+          kill %1
+
+      - name: Playwright (legacy UI)
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: |
+            test-results/
+            artifacts/screenshots/
+          if-no-files-found: ignore
