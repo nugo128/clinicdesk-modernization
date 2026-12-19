@@ -44,6 +44,7 @@ jobs:
           node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100 &
           node tools/wait-for.mjs http://127.0.0.1:5100/
           CONTRACT_TARGET=legacy BASE_URL=http://127.0.0.1:5100 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
+          kill %1
 
       - name: Same contract suite against the .NET 10 API
         run: |
@@ -82,3 +83,19 @@ jobs:
             test-results/
             artifacts/screenshots/
           if-no-files-found: ignore
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (Angular + .NET 10)
+        run: docker build -f modern/Dockerfile -t clinicdesk .
+      - name: Start it and check /health, the v2 API and the Angular page
+        run: |
+          docker run -d --name clinicdesk -p 8080:8080 clinicdesk
+          for i in $(seq 1 30); do curl -fs http://localhost:8080/health && break; sleep 1; done
+          curl -fs http://localhost:8080/health | grep Healthy
+          curl -fs http://localhost:8080/api/v2/clients | grep -q fullName
+          curl -fs http://localhost:8080/appointments | grep -q '<app-root>'
+          docker logs clinicdesk | tail -5
