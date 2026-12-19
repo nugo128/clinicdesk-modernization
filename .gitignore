@@ -1,0 +1,12 @@
+node_modules/
+bin/
+obj/
+dist/
+.angular/
+test-results/
+playwright-report/
+artifacts/
+*.user
+.vs/
+/modern/ClinicDesk.Api/App_Data/
+/.tmp/
