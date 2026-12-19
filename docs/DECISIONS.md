@@ -6,7 +6,7 @@ Each entry: context, decision, consequence. The legacy app is a **sample built f
 - **Context**: AngularJS and Angular can run in one page (ngUpgrade / downgradeComponent), or side by side on different routes.
 - **Decision**: one host, two route spaces: Angular at `/`, the untouched AngularJS app at `/legacy/`. A screen moves as a whole.
 - **Consequence**: no hybrid bootstrap, no double change detection, no `$rootScope` events leaking into new code, and the
-  step back is a link. Cost: a user may see two looks during the hybrid period (here: one milestone).
+  step back is a link. Cost: a user may see two looks during the hybrid period (in this study: one milestone).
 
 ### ADR-2: Characterization tests written in Node, outside both stacks
 - **Context**: the tests must run unchanged against the legacy back end, a stand-in for it, and the new API.
@@ -15,7 +15,7 @@ Each entry: context, decision, consequence. The legacy app is a **sample built f
 - **Consequence**: the same files prove "same behaviour" before and after. Golden fixtures are compared byte for byte
   after replacing only the volatile values (new ids, timestamps).
 
-### ADR-3: An executable legacy double, because IIS is not available here
+### ADR-3: An executable legacy double, because the legacy back end needs Windows/IIS
 - **Context**: the legacy back end needs Windows, IIS Express and SQL Server LocalDB.
 - **Decision**: `tests/legacy-double` transcribes the controllers to Node + SQLite with the same SQL strings, so the defects
   (injection, `<=` overlap, 500 on validation) are real. The real binary runs in an optional Windows workflow.
@@ -30,12 +30,13 @@ Each entry: context, decision, consequence. The legacy app is a **sample built f
 - **Consequence**: no big-bang client migration. Two deliberate v1 changes (BC-1, BC-2) are documented in `RISKS.md`.
 
 ### ADR-5: Shared framework only; in-memory store behind `IClinicStore`
-- **Context**: NuGet was not reachable in the build environment.
+- **Context**: keep the first version of the new API small and dependency-free, so the migration steps stay easy to review.
 - **Decision**: the API uses only `Microsoft.AspNetCore.App` (Minimal APIs, DI, config, logging, health checks,
   ProblemDetails, `System.Text.Json`, `TimeProvider`). Storage is an interface with an in-memory implementation that
   can persist to a JSON file.
 - **Consequence**: builds with zero packages and zero warnings. A real database (EF Core 10 + SQL Server/SQLite) goes behind
-  the same interface later; that is planned, not done (see README, Limits).
+  the same interface later; that is planned, not done (see README, Limits). The in-memory store applies a change before
+  writing the file; if the write fails, memory and file differ until restart. Acceptable for a demo store, not for production.
 
 ### ADR-6: Time = instants + an explicit clinic time zone
 - **Context**: the legacy app used `DateTime.Now` (the server's zone).

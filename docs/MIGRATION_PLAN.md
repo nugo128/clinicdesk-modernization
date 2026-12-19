@@ -19,3 +19,5 @@ Strategy: **strangler fig** at the route level (old and new run side by side beh
 - A characterization test may only change in a commit whose message starts with `behaviour change:` and links to `docs/RISKS.md`.
 - `legacy/` is frozen after `m1` (checked in CI with `git diff --exit-code d621349 HEAD -- legacy/`; milestone commits in `MILESTONES.md`).
 - Numbers in docs come from `tools/metrics/` scripts only.
+- Test-harness changes that keep every assertion the same (gating, helpers, page objects) are allowed in normal commits.
+- The history is a clean, step-by-step record of the migration; each milestone commit builds and passes its tests on its own.

@@ -6,7 +6,7 @@ laptop or the Ubuntu CI runner. To still run the characterization suite before a
 `legacy/ClinicDesk.Web/Controllers/Api/` to Node, on SQLite (`node:sqlite`):
 
 - the same routes, status codes and error bodies as Web API 2 (`{"Message": ...}`, empty 404 bodies),
-- the same SQL text, **built by joining strings** (so the SQL-injection defect is real here too),
+- the same SQL text, **built by joining strings** (so the SQL-injection defect is real in the double too),
 - the same `<=` overlap check, the same `DateTime.Now`-style local clock, the same JSON settings
   (PascalCase, `yyyy-MM-ddTHH:mm:ss`, nulls included).
 

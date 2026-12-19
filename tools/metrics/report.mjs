@@ -81,7 +81,7 @@ if (api) {
   w('|---|---:|---:|---:|---:|');
   for (const r of api.results) w(`| \`${r.title}\` | ${r.rps} | ${r.p50} ms | ${r.p99} ms | ${r.errors} / ${r.non2xx} |`);
   w();
-  w('The legacy back end could not be measured here (Windows/IIS only), so there is **no before/after claim** for the API.');
+  w('The legacy back end was not measured (it needs Windows/IIS), so there is **no before/after claim** for the API.');
   w();
   w(when(api));
 } else w('_Not measured yet._');

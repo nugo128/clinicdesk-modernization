@@ -14,6 +14,10 @@ with the old behaviour pinned by tests before any code changed, 8 known problems
 > process end to end. It is not client code and contains no client data or names. Its problems (string-built SQL,
 > rules in controllers, `DateTime.Now`, `.Result`, secrets in `Web.config`, `$scope` + jQuery) are typical of
 > older enterprise apps, and were put in on purpose.
+>
+> **The legacy back end itself was not executed for this study** (it needs Windows, IIS and SQL Server). Its v1 API
+> behaviour was recorded from [`tests/legacy-double`](tests/legacy-double), a Node + SQLite transcription of the same
+> controllers with the same SQL strings. The legacy **UI** is the real AngularJS code and does run. See [Limits](#limits-of-this-demo-read-before-quoting-any-number).
 
 ## Before and after
 
@@ -21,12 +25,12 @@ with the old behaviour pinned by tests before any code changed, 8 known problems
 |---|---|---|
 | Back end | ASP.NET Web API 2, .NET Framework 4.8, Windows/IIS only | .NET 10 Minimal API, runs on Linux/Windows/Docker, **0 NuGet packages, 0 build warnings** |
 | Front end | AngularJS 1.8.3 (end of life Jan 2022), jQuery 3.4.1, Bootstrap 3, 13 script/style tags, no build | Angular 22: standalone components, signals, zoneless, typed reactive forms, lazy routes |
-| API | one format, 500 on bad input | v1 kept **byte-compatible** for old callers + new `/api/v2` (ProblemDetails) |
+| API | one format, 500 on bad input | v1 kept byte-compatible **with the recorded v1 contract** for old callers + new `/api/v2` (ProblemDetails) |
 | Tests | none | 48 HTTP contract tests (6 of them in time-zone and cutover scenario runs), 5 UI scenarios run on **both** UIs, 14 Angular unit tests |
 | Front-end JS shipped (gzip) | 107.2 KB | **87.6 KB** initial (+25.2 KB lazy, loaded per screen) |
 | Front-end CSS shipped (gzip) | 19.4 KB | **3.4 KB** |
 | Requests on first load (Clients screen) | 19 | **9** |
-| Time until client data is on screen (local, median of 10) | 150.6 ms | **145.5 ms** (about the same) |
+| Time until client data is on screen (local, median of 10) | 150.6 ms | 145.5 ms: about the same (within run-to-run noise) |
 | Known vulnerabilities in front-end deps (`npm audit`) | 1 high, 2 moderate | **0** |
 
 Numbers come from [`docs/METRICS.md`](docs/METRICS.md) (scripts in `tools/metrics/`, measured on 2026-12-19 in a 2-core Linux VM).
@@ -47,8 +51,8 @@ flowchart LR
   m0["m0<br/>import legacy"] --> m1["m1<br/>tests first"] --> m2["m2<br/>new back end,<br/>same bytes"] --> m3["m3<br/>harden + v2"] --> m4["m4<br/>new screens,<br/>one by one"] --> m5["m5<br/>cutover"] --> m6["m6<br/>prove it"]
 ```
 
-1. **Pin the current behaviour** (`m1`). Before touching code: 28 HTTP contract tests with golden fixtures compared
-   **byte for byte**, and 5 UI scenarios (search, create client, book, double-book, cancel). Wrong behaviour was recorded
+1. **Pin the current behaviour** (`m1`). Before touching code: 28 HTTP contract tests with golden fixtures (recorded from
+   the legacy double) compared **byte for byte**, and 5 UI scenarios (search, create client, book, double-book, cancel). Wrong behaviour was recorded
    too and labelled `@legacy-behaviour`, so fixing it later is a visible decision, not an accident.
 2. **Replace the back end behind the same contract** (`m2`). A .NET 10 host answers `/api/*` with the same bytes and
    serves the old AngularJS files unchanged. The test files did not change (`git diff d621349 d4d171e -- tests/` is empty).
@@ -134,20 +138,20 @@ Useful settings (environment variables): `Clinic__TimeZone` (default `Europe/Lon
 `Features__ApiV1` (default `true`), `LegacyUi__Enabled` (default `false`), `Sms__Enabled`, `Sms__GatewayUrl`, `Sms__ApiKey`.
 
 ## Limits of this demo (read before quoting any number)
-- **The real legacy back end was not run here.** It needs Windows, IIS Express and SQL Server LocalDB. The contract fixtures were
+- **The real legacy back end was not executed for this study.** It needs Windows, IIS Express and SQL Server LocalDB. The contract fixtures were
   recorded from `tests/legacy-double`, a Node + SQLite transcription of the C# controllers with the same SQL strings
   (spec-derived, not the original binary). `.github/workflows/legacy-windows.yml` builds and tests the real one; it is
   manual and experimental and had not been run at the time of writing.
 - **No legacy back-end performance numbers**, so no before/after claim for the API. The .NET 10 throughput in METRICS is for
   an in-memory store on one machine, not a production estimate.
-- **Storage is in memory (optionally a JSON file)**, single instance. NuGet was blocked where this was built, so EF Core 10 +
-  a real database and xUnit tests are planned, not done.
-- **Page-load numbers** are local loopback in headless Chromium (Chrome for Testing 158 in this VM; CI installs Playwright's own),
+- **Storage is in memory (optionally a JSON file)**, single instance. This version uses only the .NET shared framework;
+  EF Core 10 with a real database, and xUnit tests, are a planned next step.
+- **Page-load numbers** are local loopback in headless Chromium (the numbers in METRICS were taken with Chrome for Testing 158 on a 2-core Linux VM),
   with mocked API data: they compare the two front ends, they are not real-user timings.
 - **The live demo uses an in-browser mock API** (labelled in both panes), not the .NET API.
 - **No login/permissions**: the sample legacy app had none, and adding them was out of scope.
 - **Daylight-saving gaps** (a booking at 02:30 on the spring-forward night) use .NET's default rule; a real clinic would decide this.
-- The Docker image was not built in the authoring VM (no Docker daemon); the CI `docker` job builds and smoke-tests it.
+- The Docker image is built and smoke-tested by the CI `docker` job, not on a developer machine.
 
 ## Have an older .NET or AngularJS app?
 I do this kind of work: AngularJS or old Angular to current Angular, .NET Framework to .NET 10, fixing and extending

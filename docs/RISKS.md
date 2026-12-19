@@ -1,6 +1,6 @@
 # Risks and how they were handled
 
-The legacy app here is a **sample built for this case study**. The risks are the ones every real upgrade of
+The legacy app in this repo is a **sample built for this case study**. The risks are the ones every real upgrade of
 this kind has; each one below says what was done about it in this repo and where to see it.
 
 ## 1. Behaviour drift (the new system quietly does something different)
@@ -35,7 +35,7 @@ The contract tests show both sides: with `CONTRACT_TARGET=legacy` they assert th
 - The modern store keeps the same columns as `App_Data/schema.sql`, plus explicit time zone handling.
 - Plan for a real database: export with one `SELECT` per table to JSON, import through `IClinicStore`, and compare row
   counts and a checksum per table. Times are converted from clinic wall-clock to instants with `ClinicClock.FromClinicTime`.
-  _Not executed here_: there is no SQL Server in this environment (see README, Limits).
+  _Not executed in this study_: it needs the real SQL Server database (see README, Limits).
 
 ## 6. The hybrid period (old and new UI side by side)
 - **Route-level strangler**, not ngUpgrade: the .NET host serves Angular at `/` and the untouched AngularJS app at

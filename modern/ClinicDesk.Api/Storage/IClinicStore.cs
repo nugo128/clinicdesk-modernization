@@ -5,7 +5,7 @@ namespace ClinicDesk.Api.Storage;
 /// <summary>
 /// Storage boundary. Values are passed as values, never spliced into query text.
 /// Today: <see cref="InMemoryClinicStore"/> (optionally saved to a JSON file). An EF Core + SQLite store can be added
-/// behind the same interface once NuGet is available (milestone M7).
+/// behind the same interface as a next step.
 /// </summary>
 public interface IClinicStore
 {

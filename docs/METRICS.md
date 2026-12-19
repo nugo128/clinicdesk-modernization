@@ -60,7 +60,7 @@ _Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Proce
 | `GET /api/v2/appointments?date=…` | 41510 | 0 ms | 2 ms | 0 / 0 |
 | `GET /api/clients (v1)` | 39447 | 0 ms | 2 ms | 0 / 0 |
 
-The legacy back end could not be measured here (Windows/IIS only), so there is **no before/after claim** for the API.
+The legacy back end was not measured (it needs Windows/IIS), so there is **no before/after claim** for the API.
 
 _Measured 2026-12-19 22:57 UTC on linux 6.18.44-fc-v3140, Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores, 8 GB), Node v22.23.5._
 

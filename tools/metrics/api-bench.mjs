@@ -1,6 +1,6 @@
 // (d) .NET 10 API throughput and latency with autocannon. Starts the Release build itself (Testing environment,
 // logging at Warning, in-memory store with the seed data), so load generator and API share this machine.
-// No legacy comparison: the legacy back end needs Windows/IIS and was not run here.
+// No legacy comparison: the legacy back end needs Windows/IIS and was not measured.
 import autocannon from 'autocannon';
 import { spawn, execFileSync } from 'node:child_process';
 import { join } from 'node:path';
