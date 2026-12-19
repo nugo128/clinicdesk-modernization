@@ -72,7 +72,9 @@ public sealed partial class ReminderWorker(ReminderOutbox queue, IReminderSender
             {
                 await sender.SendAsync(reminder, timeout.Token).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException && !stoppingToken.IsCancellationRequested)
+            #pragma warning disable CA1031 // one failed reminder must never stop the worker (or, by default, the whole host)
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+#pragma warning restore CA1031
             {
                 SendFailed(log, ex, reminder.AppointmentId);
             }

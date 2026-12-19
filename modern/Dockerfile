@@ -3,7 +3,7 @@
 # Run:                             docker run -p 8080:8080 -v clinicdesk-data:/data clinicdesk
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS web
+FROM node:22-bookworm-slim AS web
 WORKDIR /src/web
 COPY modern/clinicdesk-web/package.json modern/clinicdesk-web/package-lock.json ./
 RUN npm ci
