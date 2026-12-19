@@ -26,7 +26,13 @@ public static class AppointmentsV1
 
         g.MapGet("", async (string? date, ClinicService svc, CancellationToken ct) =>
         {
-            var day = string.IsNullOrEmpty(date) ? svc.Clock.Today : DateOnly.FromDateTime(DateTime.Parse(date, CultureInfo.InvariantCulture));
+            var day = svc.Clock.Today;
+            if (!string.IsNullOrEmpty(date))
+            {
+                if (!DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["date"] = ["Use the format yyyy-MM-dd."] });
+                day = DateOnly.FromDateTime(parsed);
+            }
             return Results.Json((await svc.DayAsync(day, ct)).Select(v => ToDto(v, svc.Clock)), V1Json.Options);
         });
 

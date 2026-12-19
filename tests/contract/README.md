@@ -12,4 +12,6 @@
   Volatile values (`Id` of new rows, `CreatedAt`) are replaced in the raw text, the rest is compared **byte for byte**.
 - Tests named `@legacy-behaviour` record today's wrong behaviour on purpose. They may only change in a commit
   whose message starts with `behaviour change:` and links to `docs/RISKS.md`.
+- Deliberate behaviour changes (`@behaviour-change`, see `docs/RISKS.md#3`) assert both sides:
+  `CONTRACT_TARGET=legacy` checks the old behaviour (legacy double, Windows job), anything else checks the new one.
 - `known-defects.test.mjs` asserts the safe behaviour and is marked `todo` until `DEFECTS_FIXED=1`.

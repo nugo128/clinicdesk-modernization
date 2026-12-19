@@ -25,6 +25,7 @@ if (!builder.Environment.IsDevelopment())
 builder.Services.AddHttpLogging(o => o.LoggingFields =
     Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestMethod | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPath |
     Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponseStatusCode | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.Duration);
+builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks().AddCheck<StoreHealthCheck>("store");
 // Problem #4: the legacy app used DateTime.Now (the web server's clock and zone). The clinic's zone is now explicit
 // and time comes from TimeProvider, so "today" and "in the past" mean the same thing on any server.

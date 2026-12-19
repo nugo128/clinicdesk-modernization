@@ -43,4 +43,5 @@ jobs:
       - name: Contract suite against the real legacy back end
         env:
           BASE_URL: http://localhost:8080
+          CONTRACT_TARGET: legacy
         run: node --test --test-concurrency=1 "tests/contract/*.test.mjs"

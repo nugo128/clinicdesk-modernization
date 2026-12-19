@@ -1,7 +1,7 @@
 // Characterization: /api/clients (v1 contract). Golden fixtures were recorded from the legacy double.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { call, normalize, matchesFixture, V1_DATE } from './helpers.mjs';
+import { call, normalize, matchesFixture, V1_DATE, LEGACY_TARGET, assertValidationProblem } from './helpers.mjs';
 
 test('GET /api/clients returns JSON sorted by FullName with PascalCase keys', async () => {
   const r = await call('GET', '/api/clients');
@@ -74,15 +74,19 @@ test('PUT /api/clients/{id} unknown id is 404 with an empty body', async () => {
   assert.equal(r.text, '');
 });
 
-// @legacy-behaviour: problem #6, no server-side validation. Recorded as it is today; fixed in M3 on purpose.
-test('@legacy-behaviour POST /api/clients with an empty name is a 500', async () => {
+// behaviour change BC-1 (problem #6, docs/RISKS.md#3): legacy answered 500, the migrated API answers 400 ProblemDetails.
+test('@behaviour-change POST /api/clients with an empty name: legacy 500, now 400 ProblemDetails', async () => {
   const r = await call('POST', '/api/clients', { FullName: '', Phone: '555-0199' });
-  assert.equal(r.status, 500);
-  assert.equal(r.text, '{"Message":"An error has occurred."}');
+  if (LEGACY_TARGET) {
+    assert.equal(r.status, 500);
+    assert.equal(r.text, '{"Message":"An error has occurred."}');
+  } else assertValidationProblem(r, 'FullName');
 });
 
-test('@legacy-behaviour POST /api/clients without a name is a 500', async () => {
+test('@behaviour-change POST /api/clients without a name: legacy 500, now 400 ProblemDetails', async () => {
   const r = await call('POST', '/api/clients', { Phone: '555-0199' });
-  assert.equal(r.status, 500);
-  assert.equal(r.text, '{"Message":"An error has occurred."}');
+  if (LEGACY_TARGET) {
+    assert.equal(r.status, 500);
+    assert.equal(r.text, '{"Message":"An error has occurred."}');
+  } else assertValidationProblem(r, 'FullName');
 });

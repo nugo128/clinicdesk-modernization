@@ -33,7 +33,7 @@ jobs:
         run: |
           node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100 &
           node tools/wait-for.mjs http://127.0.0.1:5100/
-          BASE_URL=http://127.0.0.1:5100 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
+          CONTRACT_TARGET=legacy BASE_URL=http://127.0.0.1:5100 node --test --test-concurrency=1 "tests/contract/*.test.mjs"
 
       - name: Same contract suite against the .NET 10 API
         run: |

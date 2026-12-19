@@ -3,6 +3,9 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
+// CONTRACT_TARGET=legacy: assert the legacy behaviour for the deliberate behaviour changes (see docs/RISKS.md#3).
+export const LEGACY_TARGET = process.env.CONTRACT_TARGET === 'legacy';
+
 export const BASE_URL = (process.env.BASE_URL ?? 'http://127.0.0.1:5100').replace(/\/$/, '');
 const RECORD = process.env.RECORD_FIXTURES === '1';
 const fixtureDir = new URL('./fixtures/', import.meta.url);
@@ -34,6 +37,14 @@ export function matchesFixture(name, text) {
   if (RECORD) { writeFileSync(file, text + '\n'); return; }
   assert.ok(existsSync(file), `fixture ${name}.json is missing (record it against the legacy double with RECORD_FIXTURES=1)`);
   assert.equal(text, readFileSync(file, 'utf8').replace(/\n$/, ''), `response differs from fixtures/${name}.json`);
+}
+
+// ProblemDetails validation response (behaviour change BC-1).
+export function assertValidationProblem(r, field) {
+  assert.equal(r.status, 400, r.text);
+  assert.match(r.type, /^application\/problem\+json/);
+  assert.equal(r.json.status, 400);
+  assert.ok(r.json.errors?.[field], `errors.${field} in ${r.text}`);
 }
 
 // v1 date format: yyyy-MM-ddTHH:mm:ss, no fraction, no offset.

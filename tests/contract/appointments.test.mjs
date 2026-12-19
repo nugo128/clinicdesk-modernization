@@ -1,7 +1,7 @@
 // Characterization: /api/appointments (v1 contract). Golden fixtures were recorded from the legacy double.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { call, normalize, matchesFixture, clearDay, book, DAY, V1_DATE } from './helpers.mjs';
+import { call, normalize, matchesFixture, clearDay, book, DAY, V1_DATE, LEGACY_TARGET, assertValidationProblem } from './helpers.mjs';
 
 const day = DAY.contract;
 before(() => clearDay(day));
@@ -66,9 +66,19 @@ test('POST /api/appointments in the past is 400 with a Message', async () => {
   assert.equal(r.text, '{"Message":"Cannot book in the past."}');
 });
 
-// @legacy-behaviour: problem #4 side effect, DateTime.Parse throws on a bad date and the API answers 500.
-test('@legacy-behaviour GET /api/appointments?date=not-a-date is a 500', async () => {
+// behaviour change BC-1 (docs/RISKS.md#3): a bad date was a 500 (DateTime.Parse threw), now a 400 ProblemDetails.
+test('@behaviour-change GET /api/appointments?date=not-a-date: legacy 500, now 400 ProblemDetails', async () => {
   const r = await call('GET', '/api/appointments?date=not-a-date');
-  assert.equal(r.status, 500);
-  assert.equal(r.text, '{"Message":"An error has occurred."}');
+  if (LEGACY_TARGET) {
+    assert.equal(r.status, 500);
+    assert.equal(r.text, '{"Message":"An error has occurred."}');
+  } else assertValidationProblem(r, 'date');
+});
+
+test('@behaviour-change POST /api/appointments for an unknown client: legacy 500, now 400 ProblemDetails', async () => {
+  const r = await book(day, '17:00', { ClientId: 999999 });
+  if (LEGACY_TARGET) {
+    assert.equal(r.status, 500);
+    assert.equal(r.text, '{"Message":"An error has occurred."}');
+  } else assertValidationProblem(r, 'ClientId');
 });
