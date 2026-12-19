@@ -48,14 +48,16 @@ export class ClientForm {
   });
 
   constructor() {
-    effect(() => {
+    // onCleanup cancels the previous request when the id changes, so a slow answer for client A
+    // can never fill the form after the user has already opened client B.
+    effect((onCleanup) => {
       const id = this.id();
       this.submitted.set(false);
       this.serverError.set(null);
       this.form.reset();
       if (!id) return;
       this.loading.set(true);
-      this.api.client(Number(id)).subscribe({
+      const sub = this.api.client(Number(id)).subscribe({
         next: (c) => {
           this.form.setValue({ fullName: c.fullName, phone: c.phone, email: c.email ?? '', dateOfBirth: c.dateOfBirth ?? '' });
           this.loading.set(false);
@@ -65,6 +67,7 @@ export class ClientForm {
           this.serverError.set('This client could not be loaded.');
         },
       });
+      onCleanup(() => sub.unsubscribe());
     });
   }
 

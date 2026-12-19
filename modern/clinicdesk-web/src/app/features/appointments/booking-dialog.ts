@@ -47,7 +47,11 @@ export class BookingDialog {
     this.error.set(null);
     this.submitted.set(false);
     this.form.reset({ clientId: null, doctor: preset.doctor ?? this.doctors()[0] ?? '', date: preset.date, time: preset.time ?? '09:00', durationMinutes: 30, reason: '' });
-    this.api.searchClients('').subscribe((rows) => this.clients.set(rows));
+    this.clients.set([]);
+    this.api.searchClients('').subscribe({
+      next: (rows) => this.clients.set(rows),
+      error: (e: ApiError) => this.error.set(new ApiError(e.status, 'Could not load the client list', 'Close this dialog and try again.')),
+    });
     this.dialog().nativeElement.showModal();
   }
 
