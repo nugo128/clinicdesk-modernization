@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-19T22:24:19.073Z",
+  "measuredAt": "2026-12-19T22:57:17.605Z",
   "machine": {
     "platform": "linux 6.18.44-fc-v3140",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
@@ -117,6 +117,88 @@
     "html": {
       "raw": 7344,
       "gzip": 2410
+    }
+  },
+  "modern": {
+    "files": [
+      {
+        "file": "styles-N23SIWZD.css",
+        "raw": 4808,
+        "gzip": 1766
+      },
+      {
+        "file": "styles-N23SIWZD.css",
+        "raw": 4808,
+        "gzip": 1766
+      },
+      {
+        "file": "main-K3VBKVOT.js",
+        "raw": 290351,
+        "gzip": 89730
+      }
+    ],
+    "js": {
+      "raw": 290351,
+      "gzip": 89730
+    },
+    "css": {
+      "raw": 9616,
+      "gzip": 3532
+    },
+    "html": {
+      "raw": 0,
+      "gzip": 0
+    }
+  },
+  "modernLazy": {
+    "files": [
+      {
+        "file": "chunk-AYeKo_U3.js",
+        "raw": 5941,
+        "gzip": 2534
+      },
+      {
+        "file": "chunk-B2fQduo6.js",
+        "raw": 27266,
+        "gzip": 8381
+      },
+      {
+        "file": "chunk-Bbnhu4mT.js",
+        "raw": 227,
+        "gzip": 206
+      },
+      {
+        "file": "chunk-CgLkU6wd.js",
+        "raw": 7716,
+        "gzip": 2910
+      },
+      {
+        "file": "chunk-CxnAsfZB.js",
+        "raw": 43505,
+        "gzip": 10662
+      },
+      {
+        "file": "chunk-D9T-tjGE.js",
+        "raw": 859,
+        "gzip": 498
+      },
+      {
+        "file": "chunk-DX0FmTBs.js",
+        "raw": 1035,
+        "gzip": 647
+      }
+    ],
+    "js": {
+      "raw": 86549,
+      "gzip": 25838
+    },
+    "css": {
+      "raw": 0,
+      "gzip": 0
+    },
+    "html": {
+      "raw": 0,
+      "gzip": 0
     }
   }
 }

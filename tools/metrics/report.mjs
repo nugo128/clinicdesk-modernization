@@ -87,13 +87,13 @@ w();
 
 w('## (e) Tests');
 if (t) {
-  w('`node tools/metrics/tests.mjs`');
+  w('`node tools/metrics/tests.mjs`. "Skipped" = tests for another target (v2 on legacy) or for a scenario run listed on its own row. "Todo" = known legacy defects, reported but expected to fail on the legacy target.');
   w();
-  w('| Suite | Target | Tests | Pass | Fail | Todo |');
-  w('|---|---|---:|---:|---:|---:|');
-  for (const [target, r] of Object.entries(t.contract)) w(`| Contract (node:test) | ${target} | ${r.tests} | ${r.pass} | ${r.fail} | ${r.todo} |`);
-  for (const [proj, r] of Object.entries(t.playwright.projects)) w(`| Playwright | ${proj} | ${r.tests} | ${r.pass} | ${r.fail} | - |`);
-  if (t.angular) w(`| Angular unit (ng test) | components/services | ${t.angular.tests} | ${t.angular.pass} | ${t.angular.fail} | - |`);
+  w('| Suite | Target | Tests | Pass | Fail | Todo | Skipped |');
+  w('|---|---|---:|---:|---:|---:|---:|');
+  for (const [target, r] of Object.entries(t.contract)) w(`| Contract (node:test) | ${target} | ${r.tests} | ${r.pass} | ${r.fail} | ${r.todo} | ${r.skipped} |`);
+  for (const [proj, r] of Object.entries(t.playwright.projects)) w(`| Playwright | ${proj} | ${r.tests} | ${r.pass} | ${r.fail} | - | - |`);
+  if (t.angular) w(`| Angular unit (ng test, Vitest) | adapters, error mapping, date helpers | ${t.angular.tests} | ${t.angular.pass} | ${t.angular.fail} | - | - |`);
   w();
   w(when(t));
 } else w('_Not measured yet._');

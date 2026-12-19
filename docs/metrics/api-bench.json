@@ -1,0 +1,61 @@
+{
+  "measuredAt": "2026-12-19T22:57:03.642Z",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memGb": 8,
+    "node": "v22.23.5"
+  },
+  "tool": "autocannon",
+  "connections": 20,
+  "durationSec": 10,
+  "dotnet": "SDK 10.0.116",
+  "results": [
+    {
+      "title": "GET /health",
+      "rps": 44583,
+      "p50": 0,
+      "p99": 1,
+      "errors": 0,
+      "non2xx": 0,
+      "total": 490408
+    },
+    {
+      "title": "GET /api/v2/clients",
+      "rps": 42128,
+      "p50": 0,
+      "p99": 2,
+      "errors": 0,
+      "non2xx": 0,
+      "total": 463363
+    },
+    {
+      "title": "GET /api/v2/clients?search=ha",
+      "rps": 50819,
+      "p50": 0,
+      "p99": 2,
+      "errors": 0,
+      "non2xx": 0,
+      "total": 508234
+    },
+    {
+      "title": "GET /api/v2/appointments?date=…",
+      "rps": 41510,
+      "p50": 0,
+      "p99": 2,
+      "errors": 0,
+      "non2xx": 0,
+      "total": 415121
+    },
+    {
+      "title": "GET /api/clients (v1)",
+      "rps": 39447,
+      "p50": 0,
+      "p99": 2,
+      "errors": 0,
+      "non2xx": 0,
+      "total": 394451
+    }
+  ]
+}

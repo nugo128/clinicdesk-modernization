@@ -19,6 +19,7 @@
     "serve:legacy-static": "node tools/serve-static.mjs legacy/ClinicDesk.Web 4300"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "autocannon": "^8.0.0"
   }
 }

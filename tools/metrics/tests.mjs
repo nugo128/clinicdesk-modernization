@@ -16,8 +16,8 @@ function start(cmd, args, env = {}) {
   return spawn(cmd, args, { cwd: ROOT, env: { ...process.env, ...env }, stdio: 'ignore' });
 }
 
-function contract(baseUrl, extraEnv = {}) {
-  const r = spawnSync(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=tap', 'tests/contract/'.concat('*.test.mjs')],
+function contract(baseUrl, extraEnv = {}, files = 'tests/contract/*.test.mjs') {
+  const r = spawnSync(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=tap', files],
     { cwd: ROOT, env: { ...process.env, BASE_URL: baseUrl, ...extraEnv }, encoding: 'utf8', shell: false });
   const pick = (k) => Number((new RegExp(`^# ${k} (\\d+)`, 'm').exec(r.stdout) ?? [])[1] ?? 0);
   return { tests: pick('tests'), pass: pick('pass'), fail: pick('fail'), todo: pick('todo'), skipped: pick('skipped') };
@@ -35,6 +35,18 @@ if (existsSync(API_DLL)) {
   await up('http://127.0.0.1:5290/health');
   result.contract['.NET 10 API'] = contract('http://127.0.0.1:5290');
   api.kill();
+
+  // Scenario runs (each needs an API started with special settings).
+  const tz = start('dotnet', [API_DLL, '--contentRoot', join(ROOT, 'modern/ClinicDesk.Api'), '--urls', 'http://127.0.0.1:5291'],
+    { ASPNETCORE_ENVIRONMENT: 'Testing', TZ: 'UTC', Clinic__TimeZone: 'Asia/Tbilisi', Clinic__FixedNow: '2031-03-09T22:30:00Z' });
+  await up('http://127.0.0.1:5291/health');
+  result.contract['.NET 10 API, clinic-time scenario'] = contract('http://127.0.0.1:5291', { CLINIC_TZ_SCENARIO: '1' }, 'tests/contract/clinic-time.test.mjs');
+  tz.kill();
+  const cut = start('dotnet', [API_DLL, '--contentRoot', join(ROOT, 'modern/ClinicDesk.Api'), '--urls', 'http://127.0.0.1:5292'],
+    { ASPNETCORE_ENVIRONMENT: 'Testing', Features__ApiV1: 'false' });
+  await up('http://127.0.0.1:5292/health');
+  result.contract['.NET 10 API, cutover scenario'] = contract('http://127.0.0.1:5292', { CUTOVER_SCENARIO: '1' }, 'tests/contract/cutover.test.mjs');
+  cut.kill();
 }
 
 const pw = spawnSync('npx', ['playwright', 'test', '--reporter=json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 2 ** 20, env: process.env });
@@ -52,5 +64,12 @@ const visit = (suite) => {
 for (const s of report.suites) visit(s);
 result.playwright = { projects: perProject, stats: report.stats };
 
+// Angular unit tests (ng test, Vitest)
+const ng = spawnSync('npx', ['ng', 'test', '--watch=false'], { cwd: join(ROOT, 'modern/clinicdesk-web'), encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } });
+const plain = (ng.stdout + ng.stderr).replace(/\u001b\[[0-9;]*m/g, '');
+const ngPassed = Number((/Tests\s+(?:(\d+) failed \| )?(\d+) passed/.exec(plain) ?? [])[2] ?? 0);
+const ngFailed = Number((/Tests\s+(\d+) failed/.exec(plain) ?? [])[1] ?? 0);
+result.angular = { tests: ngPassed + ngFailed, pass: ngPassed, fail: ngFailed };
+
 save('tests', result);
-console.log(JSON.stringify({ contract: result.contract, playwright: perProject }, null, 2));
+console.log(JSON.stringify({ contract: result.contract, playwright: perProject, angular: result.angular }, null, 2));
