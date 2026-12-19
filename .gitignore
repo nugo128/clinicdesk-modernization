@@ -10,3 +10,4 @@ artifacts/
 .vs/
 /modern/ClinicDesk.Api/App_Data/
 /.tmp/
+/site/

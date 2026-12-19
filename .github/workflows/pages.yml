@@ -1,0 +1,55 @@
+# Builds the side-by-side demo (legacy AngularJS UI and Angular 22 UI, both on a labelled in-browser mock API)
+# and publishes it to GitHub Pages.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: modern/clinicdesk-web
+      - name: Build site/
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}#readme
+        run: node tools/pages/build.mjs
+      - name: Smoke-test the built site (both panes, shared mock data, no console errors)
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
+          E2E_PAGES: '1'
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --project=pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
