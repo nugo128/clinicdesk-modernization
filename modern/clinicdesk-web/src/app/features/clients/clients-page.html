@@ -1,0 +1,45 @@
+<div class="clients" [class.detail-open]="detailOpen()">
+  <section class="list-pane" aria-labelledby="clients-title">
+    <div class="pane-head">
+      <div>
+        <h2 id="clients-title">Clients</h2>
+        <p class="muted count tnum" aria-live="polite">{{ countLabel() }}</p>
+      </div>
+      <a class="btn btn-primary" routerLink="/clients/new"><app-icon name="plus" [size]="18" />New client</a>
+    </div>
+
+    <div class="search">
+      <label for="client-search" class="visually-hidden">Search clients</label>
+      <app-icon name="search" [size]="18" class="search-icon" />
+      <input id="client-search" class="input" type="search" placeholder="Search by name or phone" autocomplete="off"
+             [value]="query()" (input)="onSearch($any($event.target).value)" />
+    </div>
+
+    @if (failed()) {
+      <p class="form-alert" role="alert"><strong>Could not load clients</strong>Check the connection and try again.</p>
+    }
+
+    <ul class="client-list card" [attr.data-query]="loadedQuery()" [attr.aria-busy]="loadedQuery() !== query().trim()">
+      @for (c of clients(); track c.id) {
+        <li>
+          <a [routerLink]="['/clients', c.id]" routerLinkActive="current" ariaCurrentWhenActive="page" class="client-row">
+            <span class="client-name">{{ c.fullName }}</span>
+            <span class="client-meta tnum">{{ c.phone }}</span>
+            @if (c.email) { <span class="client-email">{{ c.email }}</span> }
+          </a>
+        </li>
+      } @empty {
+        @if (loadedQuery() !== null) {
+          <li class="empty">
+            <p><strong>No clients match “{{ query() }}”</strong></p>
+            <button type="button" class="btn" (click)="clear()">Clear search</button>
+          </li>
+        }
+      }
+    </ul>
+  </section>
+
+  <section class="detail-pane">
+    <router-outlet />
+  </section>
+</div>

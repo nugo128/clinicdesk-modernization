@@ -1,0 +1,33 @@
+<a class="skip" href="#main">Skip to content</a>
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="20" height="20"><path d="M13 8h6v5h5v6h-5v5h-6v-5H8v-6h5z" fill="currentColor" /></svg>
+    </span>
+    <div>
+      <h1>ClinicDesk</h1>
+      <p class="sub">Front desk · Sample data, demo app</p>
+    </div>
+  </div>
+  <p class="stack-note">Angular 22 · .NET 10</p>
+</header>
+
+<div class="layout">
+  <nav class="side-nav" aria-label="Main">
+    @for (item of nav; track item.label) {
+      @if (item.route) {
+        <a [routerLink]="item.route" routerLinkActive="current" ariaCurrentWhenActive="page" class="nav-item">
+          <app-icon [name]="item.icon" /><span>{{ item.label }}</span>
+        </a>
+      } @else {
+        <a [href]="item.legacyHref" class="nav-item" title="Not migrated yet: opens the legacy screen">
+          <app-icon [name]="item.icon" /><span>{{ item.label }}</span><span class="tag tag-legacy">legacy</span>
+        </a>
+      }
+    }
+  </nav>
+  <main id="main" class="main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>
+<app-toast-host />

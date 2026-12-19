@@ -4,10 +4,19 @@
   "type": "module",
   "description": "Case study: a sample legacy .NET Framework 4.8 + AngularJS app upgraded to .NET 10 + Angular 22, tests first.",
   "license": "MIT",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "serve:legacy-static": "node tools/serve-static.mjs legacy/ClinicDesk.Web 4300",
-    "test:smoke": "playwright test --project=smoke"
+    "build:web": "npm --prefix modern/clinicdesk-web run build",
+    "build:api": "dotnet build modern/ClinicDesk.Api -c Release",
+    "build": "npm run build:web && npm run build:api",
+    "start": "dotnet run --project modern/ClinicDesk.Api",
+    "legacy:double": "node --disable-warning=ExperimentalWarning tests/legacy-double/server.mjs 5100",
+    "test:contract": "node --test --test-concurrency=1 \"tests/contract/*.test.mjs\"",
+    "test:web": "npm --prefix modern/clinicdesk-web test -- --watch=false",
+    "test:e2e": "playwright test",
+    "serve:legacy-static": "node tools/serve-static.mjs legacy/ClinicDesk.Web 4300"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

@@ -1,0 +1,106 @@
+/* ClinicDesk, Angular 22 front end. Visual system shared with the Linden Street Clinic demo (DESIGN v1). */
+:root {
+  color-scheme: light dark;
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: light-dark(#F6F5F1, #101413);
+  --surface: light-dark(#FFFFFF, #171D1C);
+  --surface-2: light-dark(#EFEDE7, #1F2725);
+  --ink: light-dark(#1A1F1E, #E8ECEA);
+  --muted: light-dark(#565F5D, #A2ACA9);
+  --line: light-dark(#DCD9D1, #2B3432);
+  --line-soft: light-dark(#EBE9E3, #212927);
+  --line-strong: light-dark(#848C89, #66726F);
+  --primary: light-dark(#0D5C54, #5CC2B2);
+  --primary-hover: light-dark(#0A4A44, #7DD3C5);
+  --on-primary: light-dark(#FFFFFF, #0B1F1C);
+  --primary-soft: light-dark(#DCEDEA, #173A35);
+  --support: light-dark(#8A5A0B, #E3B262);
+  --support-soft: light-dark(#F8EBD3, #3A2E17);
+  --accent: light-dark(#B8321B, #FF8A6E);
+  --accent-soft: light-dark(#FBE3DD, #3D1F18);
+  --focus: var(--primary);
+  --toast-bg: light-dark(#1A1F1E, #E8ECEA);
+  --toast-ink: light-dark(#F6F5F1, #101413);
+  --shadow-2: 0 1px 2px rgb(16 24 22 / .06), 0 8px 24px -6px rgb(16 24 22 / .18);
+  --shadow-3: 0 24px 48px -12px rgb(16 24 22 / .28);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --slot: 28px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.5 var(--font);
+}
+h1, h2, h3 { margin: 0; font-weight: 600; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--primary); }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Buttons */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: 500 15px/1.3 var(--font); cursor: pointer; text-decoration: none;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-quiet { min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 14px; color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent); }
+.btn-danger { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+@media (pointer: coarse) { .btn { min-height: 44px; } }
+
+/* Fields */
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > label { font: 600 14px/1.3 var(--font); }
+.input {
+  width: 100%; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: var(--surface); font-size: 16px;
+}
+.input:hover { border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+.input[aria-invalid="true"] { border-color: var(--accent); }
+.field-error { display: flex; gap: 6px; align-items: center; color: var(--accent); font: 500 14px/1.3 var(--font); }
+.form-alert { background: var(--accent-soft); color: var(--ink); border-radius: 10px; padding: 12px 16px; }
+.form-alert strong { display: block; font-weight: 600; color: var(--accent); }
+
+/* Cards and pills */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 999px;
+  font: 500 13px/1 var(--font); white-space: nowrap;
+}
+.pill svg { width: 14px; height: 14px; }
+.pill-booked { color: var(--primary); background: var(--primary-soft); }
+.pill-cancelled { color: var(--muted); background: var(--surface-2); }
+.pill-cancelled span { text-decoration: line-through; }
+.tag { font: 600 13px/1.3 var(--font); color: var(--primary); background: var(--primary-soft); border-radius: 6px; padding: 2px 8px; }
+.tag-legacy { color: var(--support); background: var(--support-soft); }
+
+/* Dialog */
+dialog.sheet {
+  width: min(560px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-3);
+}
+dialog.sheet::backdrop { background: rgb(16 20 19 / .45); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 24px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-size: 20px; line-height: 1.25; }
+.sheet-body { display: grid; gap: 16px; padding: 20px 24px; }
+.sheet-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px; border-top: 1px solid var(--line); }
+@media (max-width: 639px) {
+  dialog.sheet { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out); }
+  dialog.sheet[open] { animation: sheet-in 180ms var(--ease-out); }
+  @keyframes sheet-in { from { opacity: 0; transform: scale(.98); } }
+}
