@@ -1,0 +1,41 @@
+{
+  "measuredAt": "2026-12-19T22:25:27.779Z",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memGb": 8,
+    "node": "v22.23.5"
+  },
+  "contract": {
+    "legacy double (spec-derived)": {
+      "tests": 28,
+      "pass": 26,
+      "fail": 0,
+      "todo": 2,
+      "skipped": 0
+    }
+  },
+  "playwright": {
+    "projects": {
+      "smoke": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0
+      },
+      "legacy-ui": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0
+      }
+    },
+    "stats": {
+      "startTime": "2026-12-19T22:25:17.965Z",
+      "duration": 9790.577000000001,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

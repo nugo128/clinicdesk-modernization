@@ -1,0 +1,107 @@
+{
+  "measuredAt": "2026-12-19T22:24:04.127Z",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memGb": 8,
+    "node": "v22.23.5"
+  },
+  "legacy": {
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 2,
+      "high": 1,
+      "critical": 0,
+      "total": 3
+    },
+    "packages": {
+      "angular": {
+        "severity": "high",
+        "advisories": [
+          {
+            "title": "Angular (deprecated package) Cross-site Scripting",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-prc3-vjfx-vhm9"
+          },
+          {
+            "title": "AngularJS improperly sanitizes SVG elements",
+            "severity": "low",
+            "url": "https://github.com/advisories/GHSA-j58c-ww9w-pwp5"
+          },
+          {
+            "title": "angular vulnerable to regular expression denial of service (ReDoS)",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-m2h2-264f-f486"
+          },
+          {
+            "title": "AngularJS allows attackers to bypass common image source restrictions",
+            "severity": "low",
+            "url": "https://github.com/advisories/GHSA-m9gf-397r-hwpg"
+          },
+          {
+            "title": "AngularJS allows attackers to bypass common image source restrictions",
+            "severity": "low",
+            "url": "https://github.com/advisories/GHSA-mqm9-c95h-x2p6"
+          },
+          {
+            "title": "angular vulnerable to super-linear runtime due to backtracking",
+            "severity": "high",
+            "url": "https://github.com/advisories/GHSA-4w4v-5hc9-xrr2"
+          },
+          {
+            "title": "angular vulnerable to regular expression denial of service via the angular.copy() utility",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-2vrf-hf26-jrp5"
+          },
+          {
+            "title": "angular vulnerable to regular expression denial of service via the $resource service",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-2qqx-w9hr-q5gx"
+          },
+          {
+            "title": "angular vulnerable to regular expression denial of service via the <input type=\"url\"> element",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-qwqh-hm9m-p5hr"
+          },
+          {
+            "title": "Angular's deprecated package has a Cross-Site Scripting issue",
+            "severity": "high",
+            "url": "https://github.com/advisories/GHSA-7x27-g8rg-x87w"
+          }
+        ]
+      },
+      "bootstrap": {
+        "severity": "moderate",
+        "advisories": [
+          {
+            "title": "Bootstrap Cross-Site Scripting (XSS) vulnerability for data-* attributes",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-vxmc-5x29-h64v"
+          },
+          {
+            "title": "Bootstrap Vulnerable to Cross-Site Scripting in its Popover and Tooltip Components",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-q58r-hwc8-rm9j"
+          }
+        ]
+      },
+      "jquery": {
+        "severity": "moderate",
+        "advisories": [
+          {
+            "title": "Potential XSS vulnerability in jQuery",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-jpcq-cgw6-v4j6"
+          },
+          {
+            "title": "Potential XSS vulnerability in jQuery",
+            "severity": "moderate",
+            "url": "https://github.com/advisories/GHSA-gxr4-xjj5-5px2"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "measuredAt": "2026-12-19T22:24:13.692Z",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memGb": 8,
+    "node": "v22.23.5"
+  },
+  "runs": 10,
+  "browser": "Chromium 158.0.8127.107 headless",
+  "ui": {
+    "legacy": {
+      "dclMs": 137.2,
+      "loadMs": 148.2,
+      "lcpMs": 146,
+      "dataRenderedMs": 216.9,
+      "requests": 19,
+      "samples": [
+        {
+          "dcl": 458.69999999925494,
+          "load": 471.8999999994412,
+          "lcp": 352,
+          "requests": 19,
+          "dataRendered": 729
+        },
+        {
+          "dcl": 273.20000000018626,
+          "load": 283.5,
+          "lcp": 280,
+          "requests": 19,
+          "dataRendered": 472.6000000005588
+        },
+        {
+          "dcl": 262.90000000037253,
+          "load": 265.79999999981374,
+          "lcp": 188,
+          "requests": 19,
+          "dataRendered": 470.79999999981374
+        },
+        {
+          "dcl": 105.79999999981374,
+          "load": 106.29999999981374,
+          "lcp": 104,
+          "requests": 19,
+          "dataRendered": 178.59999999962747
+        },
+        {
+          "dcl": 100.29999999981374,
+          "load": 120.5,
+          "lcp": 112,
+          "requests": 19,
+          "dataRendered": 176.69999999925494
+        },
+        {
+          "dcl": 167.5,
+          "load": 169.30000000074506,
+          "lcp": 148,
+          "requests": 19,
+          "dataRendered": 264.40000000037253
+        },
+        {
+          "dcl": 165.8999999994412,
+          "load": 166.70000000018626,
+          "lcp": 144,
+          "requests": 19,
+          "dataRendered": 255.20000000018626
+        },
+        {
+          "dcl": 97.79999999981374,
+          "load": 98.40000000037253,
+          "lcp": 80,
+          "requests": 19,
+          "dataRendered": 171.90000000037253
+        },
+        {
+          "dcl": 86.1000000005588,
+          "load": 86.79999999981374,
+          "lcp": 152,
+          "requests": 19,
+          "dataRendered": 143.70000000018626
+        },
+        {
+          "dcl": 108.5,
+          "load": 129.70000000018626,
+          "lcp": 128,
+          "requests": 19,
+          "dataRendered": 177.6000000005588
+        }
+      ]
+    }
+  }
+}

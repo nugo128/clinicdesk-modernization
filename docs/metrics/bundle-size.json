@@ -1,0 +1,122 @@
+{
+  "measuredAt": "2026-12-19T22:24:19.073Z",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memGb": 8,
+    "node": "v22.23.5"
+  },
+  "legacy": {
+    "files": [
+      {
+        "file": "Content/bootstrap/css/bootstrap.min.css",
+        "raw": 121457,
+        "gzip": 19581
+      },
+      {
+        "file": "Content/site.css",
+        "raw": 453,
+        "gzip": 290
+      },
+      {
+        "file": "Scripts/vendor/jquery.min.js",
+        "raw": 88145,
+        "gzip": 30661
+      },
+      {
+        "file": "Scripts/vendor/bootstrap.min.js",
+        "raw": 39680,
+        "gzip": 10903
+      },
+      {
+        "file": "Scripts/vendor/angular.min.js",
+        "raw": 177368,
+        "gzip": 61949
+      },
+      {
+        "file": "Scripts/vendor/angular-route.min.js",
+        "raw": 5720,
+        "gzip": 2582
+      },
+      {
+        "file": "Scripts/app/app.js",
+        "raw": 1682,
+        "gzip": 741
+      },
+      {
+        "file": "Scripts/app/services/clientService.js",
+        "raw": 593,
+        "gzip": 307
+      },
+      {
+        "file": "Scripts/app/services/appointmentService.js",
+        "raw": 493,
+        "gzip": 296
+      },
+      {
+        "file": "Scripts/app/controllers/shellController.js",
+        "raw": 703,
+        "gzip": 395
+      },
+      {
+        "file": "Scripts/app/controllers/clientsController.js",
+        "raw": 1035,
+        "gzip": 451
+      },
+      {
+        "file": "Scripts/app/controllers/clientEditController.js",
+        "raw": 1462,
+        "gzip": 585
+      },
+      {
+        "file": "Scripts/app/controllers/appointmentsController.js",
+        "raw": 2630,
+        "gzip": 876
+      }
+    ],
+    "js": {
+      "raw": 319511,
+      "gzip": 109746
+    },
+    "css": {
+      "raw": 121910,
+      "gzip": 19871
+    },
+    "html": {
+      "raw": 0,
+      "gzip": 0
+    }
+  },
+  "legacyTemplates": {
+    "files": [
+      {
+        "file": "Scripts/app/views/appointments.html",
+        "raw": 4363,
+        "gzip": 1235
+      },
+      {
+        "file": "Scripts/app/views/client-edit.html",
+        "raw": 1681,
+        "gzip": 532
+      },
+      {
+        "file": "Scripts/app/views/clients.html",
+        "raw": 1300,
+        "gzip": 643
+      }
+    ],
+    "js": {
+      "raw": 0,
+      "gzip": 0
+    },
+    "css": {
+      "raw": 0,
+      "gzip": 0
+    },
+    "html": {
+      "raw": 7344,
+      "gzip": 2410
+    }
+  }
+}

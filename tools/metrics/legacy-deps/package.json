@@ -1,0 +1,11 @@
+{
+  "name": "clinicdesk-legacy-deps",
+  "private": true,
+  "description": "The front-end libraries the SAMPLE legacy app ships in Scripts/vendor and Content/bootstrap, listed only so `npm audit` can check them. Not installed or used at runtime.",
+  "dependencies": {
+    "angular": "1.8.3",
+    "angular-route": "1.8.3",
+    "bootstrap": "3.4.1",
+    "jquery": "3.4.1"
+  }
+}

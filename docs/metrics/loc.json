@@ -1,0 +1,48 @@
+{
+  "measuredAt": "2026-12-19T22:24:13.740Z",
+  "machine": {
+    "platform": "linux 6.18.44-fc-v3140",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memGb": 8,
+    "node": "v22.23.5"
+  },
+  "layers": {
+    "legacy back end (C#)": {
+      "files": 9,
+      "lines": 344
+    },
+    "legacy back end (SQL)": {
+      "files": 1,
+      "lines": 40
+    },
+    "legacy front end (JS/HTML/CSS)": {
+      "files": 12,
+      "lines": 344
+    },
+    "modern API (C#)": {
+      "files": 0,
+      "lines": 0
+    },
+    "modern web (TS/HTML/CSS)": {
+      "files": 0,
+      "lines": 0
+    },
+    "modern web unit tests": {
+      "files": 0,
+      "lines": 0
+    },
+    "contract tests": {
+      "files": 5,
+      "lines": 231
+    },
+    "e2e tests (Playwright)": {
+      "files": 5,
+      "lines": 158
+    },
+    "legacy double": {
+      "files": 1,
+      "lines": 167
+    }
+  }
+}
