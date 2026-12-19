@@ -1,0 +1,15 @@
+# Contract (characterization) suite
+
+`node:test` + `fetch`, no dependencies. `BASE_URL` picks the back end:
+
+| Target | BASE_URL | Where it runs |
+|---|---|---|
+| Legacy double (spec-derived transcription of the C# controllers) | `http://127.0.0.1:5100` | here and in Ubuntu CI |
+| Real legacy app on IIS Express | `http://localhost:8080` | `legacy-windows.yml` (manual, experimental) |
+| .NET 10 API | `http://127.0.0.1:5200` | here and in Ubuntu CI |
+
+- Golden fixtures in `fixtures/` were recorded once from the legacy double (`RECORD_FIXTURES=1`).
+  Volatile values (`Id` of new rows, `CreatedAt`) are replaced in the raw text, the rest is compared **byte for byte**.
+- Tests named `@legacy-behaviour` record today's wrong behaviour on purpose. They may only change in a commit
+  whose message starts with `behaviour change:` and links to `docs/RISKS.md`.
+- `known-defects.test.mjs` asserts the safe behaviour and is marked `todo` until `DEFECTS_FIXED=1`.
